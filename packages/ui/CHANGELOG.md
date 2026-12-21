@@ -32,6 +32,17 @@ Enquanto a versão for `0.x`, **um minor pode quebrar a API** — veja
   `WebStyleProps`, `NativeStyleProps` e `NativeTextStyleProps`.
 - `Input` aceita `id` (`nativeID` no native) e `Label` aceita `htmlFor`, para
   associar rótulo e campo.
+- `Input` com `maxLength`, `returnKeyType`, `onSubmitEditing`,
+  `submitBehavior` e `ref` (`InputHandle`: `focus`, `blur`, `clear`). Na web,
+  `returnKeyType` vira `enterKeyHint`.
+- `Card` com `onPress` e `disabled`: o card inteiro vira botão.
+- `Badge` com `size` (`sm | md`) e `Avatar` com `xs` e `xl`.
+- `BottomSheet` com `scrollable`; no native o footer fica preso à base.
+- `useTheme()` e `themeColor` tipam as cores das intenções, inclusive as de
+  `CustomIntents`. Novos tipos `ThemeColors`, `ThemeColorKey`,
+  `IntentColorKey` e `IntentSlot`.
+- Site: páginas de Página, Chat, Templates, Cores no código, escala de
+  espaçamento e uma referência de props gerada dos tipos.
 
 ### Corrigido
 
