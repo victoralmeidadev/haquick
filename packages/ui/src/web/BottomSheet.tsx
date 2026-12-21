@@ -14,6 +14,8 @@ export function BottomSheet({
   footer,
   snapPoints = DEFAULT_SNAP_POINTS,
   dismissible = true,
+  // O corpo da web já rola sempre (.haquick-sheet-body); a prop existe pela paridade.
+  scrollable: _scrollable,
   className,
   style,
 }: BottomSheetProps & WebStyleProps) {

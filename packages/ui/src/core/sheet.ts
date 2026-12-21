@@ -21,6 +21,12 @@ export type BottomSheetProps = {
   hideHandle?: boolean;
   /** Fecha ao tocar fora ou arrastar para baixo. */
   dismissible?: boolean;
+  /**
+   * Corpo rolável, para listas maiores que a folha. No native usa o scroll do
+   * Gorhom, que convive com o gesto de arrastar; um ScrollView comum do React
+   * Native brigaria com ele. Na web o corpo já rola sempre.
+   */
+  scrollable?: boolean;
 };
 
 export const DEFAULT_SNAP_POINTS: SnapPoint[] = ['50%'];

@@ -1,7 +1,11 @@
-import { forwardRef, useCallback, useEffect, useMemo, useRef, type ComponentProps, type ReactNode } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type GorhomBottomSheet from '@gorhom/bottom-sheet';
-import type { BottomSheetBackdropProps, BottomSheetModal as GorhomModal } from '@gorhom/bottom-sheet';
+import type {
+  BottomSheetBackdropProps,
+  BottomSheetFooterProps,
+  BottomSheetModal as GorhomModal,
+} from '@gorhom/bottom-sheet';
 import { loadSheetModules } from './sheetModules';
 import { useTheme, useThemeConfig } from './theme';
 import { useOverrides } from './overrides';
@@ -43,9 +47,12 @@ export function BottomSheet({
   snapPoints = DEFAULT_SNAP_POINTS,
   hideHandle,
   dismissible = true,
+  scrollable,
   style,
 }: BottomSheetProps & NativeStyleProps) {
-  const { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } = loadSheetModules().gorhom;
+  const { BottomSheetBackdrop, BottomSheetFooter, BottomSheetModal, BottomSheetScrollView, BottomSheetView } =
+    loadSheetModules().gorhom;
+  const [footerHeight, setFooterHeight] = useState(0);
   const theme = useTheme();
   const { radii, shape } = useThemeConfig();
   const parts = useOverrides('BottomSheet');
@@ -79,6 +86,32 @@ export function BottomSheet({
     [BottomSheetBackdrop, dismissible, theme.overlay]
   );
 
+  // O footer vai pelo `footerComponent` do Gorhom, que o prende na base da
+  // folha qualquer que seja a altura do corpo (e acima do teclado).
+  const renderFooter = useCallback(
+    (props: BottomSheetFooterProps) => (
+      <BottomSheetFooter {...props}>
+        <View
+          onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.background,
+              borderTopWidth: shape.borderWidth,
+              borderTopColor: theme.borderColor,
+            },
+            parts.footer,
+          ]}
+        >
+          {footer}
+        </View>
+      </BottomSheetFooter>
+    ),
+    [BottomSheetFooter, footer, theme.background, theme.borderColor, shape.borderWidth, parts.footer]
+  );
+
+  const bodySpace = { paddingBottom: footer ? footerHeight + 20 : 20 };
+
   return (
     <BottomSheetModal
       ref={ref}
@@ -87,6 +120,7 @@ export function BottomSheet({
       enablePanDownToClose={dismissible}
       handleComponent={hideHandle ? null : undefined}
       backdropComponent={renderBackdrop}
+      footerComponent={footer ? renderFooter : undefined}
       backgroundStyle={{
         backgroundColor: theme.background,
         borderTopLeftRadius: radii.radiusLg,
@@ -110,19 +144,16 @@ export function BottomSheet({
           </Typography>
         ) : null}
 
-        <View style={[styles.body, parts.body]}>{children}</View>
-
-        {footer ? (
-          <View
-            style={[
-              styles.footer,
-              { borderTopWidth: shape.borderWidth, borderTopColor: theme.borderColor },
-              parts.footer,
-            ]}
+        {scrollable ? (
+          <BottomSheetScrollView
+            style={styles.body}
+            contentContainerStyle={[styles.scrollContent, bodySpace, parts.body]}
           >
-            {footer}
-          </View>
-        ) : null}
+            {children}
+          </BottomSheetScrollView>
+        ) : (
+          <View style={[styles.body, bodySpace, parts.body]}>{children}</View>
+        )}
       </BottomSheetView>
     </BottomSheetModal>
   );
@@ -137,7 +168,15 @@ export const RawBottomSheet = forwardRef<GorhomBottomSheet, ComponentProps<typeo
 );
 
 const styles = StyleSheet.create({
-  content: { flex: 1, gap: 12, paddingHorizontal: 20, paddingBottom: 20 },
+  content: { flex: 1, gap: 12, paddingHorizontal: 20 },
   body: { flex: 1 },
-  footer: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, paddingTop: 12 },
+  scrollContent: { gap: 12 },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    gap: 8,
+    paddingTop: 12,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+  },
 });
