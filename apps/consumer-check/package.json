@@ -7,7 +7,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "haquick": "file:../../packages/ui/haquick-0.1.0.tgz",
+    "haquick": "file:../../packages/ui/haquick-0.1.1.tgz",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
