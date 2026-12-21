@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
+import { createRef, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as web from './index';
 
@@ -261,5 +261,31 @@ describe('Card clicável', () => {
     fireEvent.click(card);
     expect(onPress).not.toHaveBeenCalled();
     expect(card.getAttribute('tabindex')).toBeNull();
+  });
+});
+
+describe('Input de formulário', () => {
+  it('repassa maxLength e enterKeyHint e envia no Enter', () => {
+    const onSubmit = vi.fn();
+    render(<web.Input label="camisa" maxLength={2} returnKeyType="next" onSubmitEditing={onSubmit} />);
+    const input = screen.getByLabelText('camisa');
+    expect(input.getAttribute('maxlength')).toBe('2');
+    expect(input.getAttribute('enterkeyhint')).toBe('next');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('expõe focus pela ref', () => {
+    const ref = createRef<web.InputHandle>();
+    render(<web.Input ref={ref} label="nome" />);
+    ref.current?.focus();
+    expect(document.activeElement).toBe(screen.getByLabelText('nome'));
+  });
+
+  it('multiline quebra linha no Enter por padrão', () => {
+    const onSubmit = vi.fn();
+    render(<web.Input multiline label="obs" onSubmitEditing={onSubmit} />);
+    fireEvent.keyDown(screen.getByLabelText('obs'), { key: 'Enter' });
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

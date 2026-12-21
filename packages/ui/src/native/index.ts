@@ -58,7 +58,7 @@ export type { ButtonProps, CheckboxProps, DialogProps } from '../core/types';
 export type { ScreenProps, StackProps } from '../core/layout';
 export type * from '../core/components';
 export type * from '../core/chat';
-export type { InputProps } from '../core/form';
+export type { InputHandle, InputProps } from '../core/form';
 export type {
   ResolvedThemeMode,
   ThemeControl,

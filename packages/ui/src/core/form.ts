@@ -18,6 +18,24 @@ export type InputProps = {
   label?: string;
   /** Id do campo, para associar a um `<Label htmlFor>`. No native vira `nativeID`. */
   id?: string;
+  /** Limite de caracteres. */
+  maxLength?: number;
+  /** Rótulo da tecla Enter do teclado virtual. Na web vira `enterKeyHint`. */
+  returnKeyType?: 'done' | 'go' | 'next' | 'search' | 'send';
+  /** Enter pressionado. Na web dispara no Enter de um campo de uma linha. */
+  onSubmitEditing?: () => void;
+  /**
+   * O que o Enter faz: enviar e manter o foco, enviar e tirar o foco, ou
+   * quebrar linha (só `multiline`). Sem isto vale o padrão da plataforma.
+   */
+  submitBehavior?: 'submit' | 'blurAndSubmit' | 'newline';
+};
+
+/** O que a `ref` do `Input` expõe, igual nas duas plataformas. */
+export type InputHandle = {
+  focus: () => void;
+  blur: () => void;
+  clear: () => void;
 };
 
 export const INPUT_FONT: Record<Size, number> = { sm: 13, md: 15, lg: 17 };

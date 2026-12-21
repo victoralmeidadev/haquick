@@ -1,8 +1,8 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { applyTheme } from './theme';
 import { cx, type WebStyleProps } from './props';
 import { useControllableState } from '../core/useControllableState';
-import { INPUT_FONT, INPUT_PAD, type InputProps } from '../core/form';
+import { INPUT_FONT, INPUT_PAD, type InputHandle, type InputProps } from '../core/form';
 import { PROGRESS_HEIGHT, RADIO_SIZES, SWITCH_SIZES } from '../core/scales';
 import type {
   ProgressProps,
@@ -13,7 +13,8 @@ import type {
 } from '../core/components';
 import './components.css';
 
-export function Input({
+export const Input = forwardRef<InputHandle, InputProps & WebStyleProps>(function Input(
+  {
   value,
   defaultValue,
   onChangeText,
@@ -30,15 +31,43 @@ export function Input({
   rows = 3,
   label,
   id,
+  maxLength,
+  returnKeyType,
+  onSubmitEditing,
+  submitBehavior,
   className,
   style,
-}: InputProps & WebStyleProps) {
+},
+  ref
+) {
   applyTheme();
   const [focused, setFocused] = useState(false);
   const pad = INPUT_PAD[size];
+  const fieldRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => ({
+    focus: () => fieldRef.current?.focus(),
+    blur: () => fieldRef.current?.blur(),
+    clear: () => {
+      if (fieldRef.current && value === undefined) fieldRef.current.value = '';
+      onChangeText?.('');
+    },
+  }));
+
+  // Enter num campo de uma linha, ou num multiline que não quebra linha.
+  const submitsOnEnter = !multiline || (submitBehavior !== undefined && submitBehavior !== 'newline');
+  const onKeyDown = (e: { key: string; shiftKey: boolean; nativeEvent: { isComposing?: boolean }; preventDefault: () => void }) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || !submitsOnEnter) return;
+    if (multiline) e.preventDefault();
+    onSubmitEditing?.();
+    if (submitBehavior === 'blurAndSubmit') fieldRef.current?.blur();
+  };
 
   const shared = {
     id,
+    ref: fieldRef,
+    maxLength,
+    enterKeyHint: returnKeyType,
+    onKeyDown,
     className: 'haquick-input',
     value,
     defaultValue,
@@ -83,7 +112,7 @@ export function Input({
       )}
     </div>
   );
-}
+});
 
 export function Switch({
   checked,

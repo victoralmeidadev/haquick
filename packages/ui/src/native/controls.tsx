@@ -1,10 +1,10 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, forwardRef, useContext, useImperativeHandle, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { themeColor, useShadowScale, useTheme, useThemeConfig } from './theme';
 import { useOverrides } from './overrides';
 import type { NativeStyleProps } from './props';
 import { useControllableState } from '../core/useControllableState';
-import { INPUT_FONT, INPUT_PAD, KEYBOARD_TYPE, type InputProps } from '../core/form';
+import { INPUT_FONT, INPUT_PAD, KEYBOARD_TYPE, type InputHandle, type InputProps } from '../core/form';
 import { PROGRESS_HEIGHT, RADIO_SIZES, SWITCH_SIZES } from '../core/scales';
 import type { ShadowStyle } from '../tokens/shadows';
 import type {
@@ -15,7 +15,8 @@ import type {
   SwitchProps,
 } from '../core/components';
 
-export function Input({
+export const Input = forwardRef<InputHandle, InputProps & NativeStyleProps>(function Input(
+  {
   value,
   defaultValue,
   onChangeText,
@@ -32,13 +33,28 @@ export function Input({
   rows = 3,
   label,
   id,
+  maxLength,
+  returnKeyType,
+  onSubmitEditing,
+  submitBehavior,
   style,
-}: InputProps & NativeStyleProps) {
+},
+  ref
+) {
   const theme = useTheme();
   const { radii, shape } = useThemeConfig();
   const parts = useOverrides('Input');
   const [focused, setFocused] = useState(false);
   const pad = INPUT_PAD[size];
+  const inputRef = useRef<TextInput>(null);
+  useImperativeHandle(ref, () => ({
+    focus: () => inputRef.current?.focus(),
+    blur: () => inputRef.current?.blur(),
+    clear: () => {
+      inputRef.current?.clear();
+      onChangeText?.('');
+    },
+  }));
 
   const border = error ? themeColor(theme, 'error') : focused ? themeColor(theme, 'primary') : theme.borderColor;
 
@@ -62,7 +78,12 @@ export function Input({
       ]}
     >
       <TextInput
+        ref={inputRef}
         nativeID={id}
+        maxLength={maxLength}
+        returnKeyType={returnKeyType}
+        onSubmitEditing={onSubmitEditing ? () => onSubmitEditing() : undefined}
+        submitBehavior={submitBehavior}
         value={value}
         defaultValue={defaultValue}
         onChangeText={onChangeText}
@@ -97,7 +118,7 @@ export function Input({
       />
     </View>
   );
-}
+});
 
 export function Switch({
   checked,
