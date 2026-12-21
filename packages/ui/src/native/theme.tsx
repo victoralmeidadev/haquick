@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useSyncExternalStore } from 'react';
 import { Appearance } from 'react-native';
 import { defaultThemeConfig, type ThemeConfig } from '../tokens/config';
+import type { ThemeColorKey } from '../tokens/themes';
 import { useControllableState } from '../core/useControllableState';
 import { DEFAULT_THEME } from '../core/theme';
 import type {
@@ -149,7 +150,10 @@ export function useThemeControl(): ThemeControl {
   return { mode, resolvedMode, setMode, toggle, theme, themes, setTheme };
 }
 
-/** Lê um slot do tema pelo nome montado em runtime (ex: 'primaryHover'). */
-export function themeColor(theme: Theme, key: string | null): string | undefined {
-  return key === null ? undefined : (theme as unknown as Record<string, string>)[key];
+/**
+ * Lê uma cor do tema por uma chave montada em runtime (ex: 'primaryHover').
+ * Só aceita chaves que existem: superfícies e `${intenção}${slot}`.
+ */
+export function themeColor(theme: Theme, key: ThemeColorKey | null): string | undefined {
+  return key === null ? undefined : theme[key];
 }

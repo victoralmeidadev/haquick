@@ -52,6 +52,27 @@ export const defaultSurfaces: { light: SurfaceColors; dark: SurfaceColors } = {
   },
 };
 
+/** Sufixos que cada intenção ganha no tema: `primary`, `primaryHover`, `primarySoft`... */
+export type IntentSlot =
+  | ''
+  | 'Light'
+  | 'Dark'
+  | 'ContrastText'
+  | 'Hover'
+  | 'Press'
+  | 'Soft'
+  | 'SoftHover'
+  | 'SoftText';
+
+/** Chave de cor de uma intenção, inclusive as de `CustomIntents`. */
+export type IntentColorKey = `${ColorIntent}${IntentSlot}`;
+
+/** O tema resolvido de um scheme: superfícies mais as cores de cada intenção. */
+export type ThemeColors = SurfaceColors & { [K in IntentColorKey]: string };
+
+/** Qualquer chave de cor do tema, para `themeColor`. */
+export type ThemeColorKey = keyof ThemeColors;
+
 export type IntentColors = Partial<Record<ColorIntent, IntentColorInput>>;
 
 export function buildIntentThemes(
@@ -92,15 +113,16 @@ export function createAppThemes(
   surfaces: { light: SurfaceColors; dark: SurfaceColors } = defaultSurfaces,
   schemeColors: { light?: IntentColors; dark?: IntentColors } = {}
 ) {
+  // As chaves de intenção são montadas em runtime; o tipo diz quais saem.
   return {
     light: {
       ...surfaces.light,
       ...buildIntentThemes({ ...colors, ...schemeColors.light }, options, 'light'),
-    },
+    } as ThemeColors,
     dark: {
       ...surfaces.dark,
       ...buildIntentThemes({ ...colors, ...schemeColors.dark }, options, 'dark'),
-    },
+    } as ThemeColors,
   };
 }
 

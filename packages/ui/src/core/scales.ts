@@ -1,4 +1,6 @@
 import type { Size } from './types';
+import type { ColorIntent } from '../tokens/palette';
+import type { IntentColorKey, IntentSlot } from '../tokens/themes';
 
 export const BUTTON_SIZES: Record<Size, { padY: number; padX: number; font: number; line: number }> =
   {
@@ -21,7 +23,7 @@ export const CHECKBOX_LABEL_FONT: Record<Size, number> = { sm: 13, md: 15, lg: 1
  */
 export const VARIANT_SLOTS: Record<
   Exclude<import('./types').SurfaceVariant, never>,
-  { bg: string | null; fg: string; border: string | null }
+  { bg: IntentSlot | null; fg: IntentSlot; border: IntentSlot | null }
 > = {
   solid: { bg: '', fg: 'ContrastText', border: '' },
   soft: { bg: 'Soft', fg: 'SoftText', border: 'Soft' },
@@ -30,7 +32,7 @@ export const VARIANT_SLOTS: Record<
 };
 
 /** Monta a chave do tema: ('primary', 'Hover') -> 'primaryHover'. */
-export function slot(intent: string, suffix: string | null): string | null {
+export function slot(intent: ColorIntent, suffix: IntentSlot | null): IntentColorKey | null {
   return suffix === null ? null : `${intent}${suffix}`;
 }
 

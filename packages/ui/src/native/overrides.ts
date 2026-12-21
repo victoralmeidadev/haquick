@@ -3,6 +3,8 @@ import type { TextStyle, ViewStyle } from 'react-native';
 import { resolveColors } from '../core/componentStyle';
 import type { CssApiComponent } from '../core/cssApi';
 import { themeColor, useTheme, useThemeConfig } from './theme';
+// O `'$slot'` vem do tema escrito pelo app: só em runtime se sabe se existe.
+import type { ThemeColorKey } from '../tokens/themes';
 
 /**
  * Estilo de uma parte, já com os slots de cor resolvidos. `ViewStyle &
@@ -29,7 +31,7 @@ export function useOverrides(name: CssApiComponent): PartStyles {
     if (!parts) return NONE;
     const out: PartStyles = {};
     for (const [part, style] of Object.entries(parts)) {
-      if (style) out[part] = resolveColors(style, (slot) => themeColor(theme, slot)) as PartStyle;
+      if (style) out[part] = resolveColors(style, (slot) => themeColor(theme, slot as ThemeColorKey)) as PartStyle;
     }
     return out;
   }, [parts, theme]);

@@ -243,3 +243,15 @@ describe('overlay', () => {
     expect(theme.themes.dark.overlay).toBe('#000000CC');
   });
 });
+
+describe('tipos das cores do tema', () => {
+  it('tipa as chaves de intenção e recusa typos', () => {
+    const light = defaultThemeConfig.themes.light;
+    const warning: string = light.warning;
+    const soft: string = light.primarySoftText;
+    const custom: string = light.brandHover;
+    // @ts-expect-error chave que não existe
+    void light.warnign;
+    expect([warning, soft, typeof custom]).toHaveLength(3);
+  });
+});
