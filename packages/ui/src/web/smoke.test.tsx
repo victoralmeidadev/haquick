@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import * as web from './index';
@@ -153,6 +153,66 @@ describe('o essencial chega ao DOM', () => {
     const button = screen.getByRole('button', { name: 'salvar' });
     expect(button.className).toContain('haquick-btn');
     expect(button.getAttribute('data-intent')).toBe('success');
+  });
+
+  it('Button com fullWidth marca data-full', () => {
+    render(<web.Button fullWidth>continuar</web.Button>);
+    expect(screen.getByRole('button').getAttribute('data-full')).toBe('true');
+  });
+
+  it('Button põe os ícones em cada lado e o spinner no lugar do startIcon', () => {
+    const { unmount } = render(
+      <web.Button startIcon={<i>a</i>} endIcon={<i>b</i>}>
+        salvar
+      </web.Button>
+    );
+    const sides = [...document.querySelectorAll('.haquick-btn-icon')].map((el) =>
+      el.getAttribute('data-side')
+    );
+    expect(sides).toEqual(['start', 'end']);
+    unmount();
+
+    render(
+      <web.Button loading startIcon={<i>a</i>}>
+        salvar
+      </web.Button>
+    );
+    const start = document.querySelector('.haquick-btn-icon[data-side="start"]');
+    expect(start?.querySelector('.haquick-spin')).toBeTruthy();
+    expect(start?.querySelector('i')).toBeNull();
+  });
+
+  it('Label com htmlFor aponta para o Input com id', () => {
+    render(
+      <>
+        <web.Label htmlFor="email">E-mail</web.Label>
+        <web.Input id="email" />
+      </>
+    );
+    expect(screen.getByLabelText('E-mail').tagName).toBe('INPUT');
+  });
+
+  it('Chip com onPress responde ao teclado', () => {
+    let count = 0;
+    render(<web.Chip onPress={() => count++}>tag</web.Chip>);
+    const chip = screen.getByRole('button', { name: 'tag' });
+    expect(chip.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(chip, { key: 'Enter' });
+    fireEvent.keyDown(chip, { key: ' ' });
+    expect(count).toBe(2);
+  });
+
+  it('Chip: remover não dispara o onPress', () => {
+    let pressed = 0;
+    let removed = 0;
+    render(
+      <web.Chip onPress={() => pressed++} onRemove={() => removed++}>
+        tag
+      </web.Chip>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
+    expect(removed).toBe(1);
+    expect(pressed).toBe(0);
   });
 
   it('Typography vira a tag semântica da variante', () => {

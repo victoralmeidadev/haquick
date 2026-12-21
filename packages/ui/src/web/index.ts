@@ -64,6 +64,9 @@ export {
   useThemeMode,
 } from './theme';
 export type { Theme } from './theme';
+export { classes, cssApi } from './classes';
+export type { CssApiComponent, CssApiEntry } from './classes';
+export type { WebStyleProps } from './props';
 
 export type { ButtonProps, CheckboxProps, DialogProps } from '../core/types';
 export type { ScreenProps, StackProps } from '../core/layout';
@@ -97,4 +100,5 @@ export type {
   ListTemplateProps,
 } from '../core/templates';
 export { createTheme, defaultThemeConfig } from '../tokens/config';
-export type { ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentOverrides, ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentStyle, ThemeColor } from '../core/componentStyle';

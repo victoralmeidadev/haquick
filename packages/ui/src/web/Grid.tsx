@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type CSSProperties, type ReactNode 
 import { ALIGN_CSS, JUSTIFY_CSS, type Align, type Justify } from '../core/layout';
 import { space, type SpaceStep } from '../tokens/spacing';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import './components.css';
 
 export type Breakpoint = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
@@ -105,7 +106,9 @@ export function Grid({
   justify,
   wrap = true,
   padding,
-}: GridProps) {
+  className,
+  style: userStyle,
+}: GridProps & WebStyleProps) {
   applyTheme();
 
   const parent = useContext(GridContext);
@@ -130,7 +133,10 @@ export function Grid({
   if (padding !== undefined) style.padding = space(padding);
 
   const node = (
-    <div className={container ? 'haquick-grid haquick-gi' : 'haquick-gi'} style={style}>
+    <div
+      className={cx(container ? 'haquick-grid haquick-gi' : 'haquick-gi', className)}
+      style={{ ...style, ...userStyle }}
+    >
       {children}
     </div>
   );

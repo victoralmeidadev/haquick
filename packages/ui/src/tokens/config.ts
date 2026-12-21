@@ -18,6 +18,22 @@ import {
   type ShadowOpacityScale,
   type ShadowScale,
 } from './shadows';
+import type { ComponentStyle } from '../core/componentStyle';
+import type { cssApi } from '../core/cssApi';
+
+/**
+ * Overrides por componente e por parte, no vocabulário de `cssApi`:
+ * `{ Button: { root: { borderRadius: 999 }, label: { fontWeight: '500' } } }`.
+ *
+ * Vale nas duas plataformas. Na web vira CSS sobre a classe da parte, emitido
+ * depois do da biblioteca; no native cada componente lê a sua parte do
+ * provider. Uma parte que o native não aplica está marcada em `cssApi`.
+ */
+export type ComponentOverrides = {
+  [K in keyof typeof cssApi]?: {
+    [P in keyof (typeof cssApi)[K]['parts']]?: ComponentStyle;
+  };
+};
 
 /** O que pode mudar entre claro e escuro. Tudo opcional: o que faltar herda. */
 export type SchemeInput = {
@@ -44,6 +60,8 @@ export type ThemeConfigInput = {
   shape?: Partial<ShapeConfig>;
   /** Intensidade da escala de elevação. `intensity: 0` desliga as sombras. */
   shadows?: ShadowConfig;
+  /** Estilo por componente e por parte. Cores aceitam slot do tema (`'$primarySoft'`). */
+  components?: ComponentOverrides;
 };
 
 export type ThemeConfig = {
@@ -52,6 +70,7 @@ export type ThemeConfig = {
   shape: ShapeConfig;
   shadows: ShadowScale;
   shadowOpacityScale: ShadowOpacityScale;
+  components: ComponentOverrides;
 };
 
 export function createTheme(input: ThemeConfigInput = {}): ThemeConfig {
@@ -81,6 +100,7 @@ export function createTheme(input: ThemeConfigInput = {}): ThemeConfig {
     shape,
     shadows: createShadows(input.shadows),
     shadowOpacityScale: createShadowOpacityScale(input.shadows),
+    components: input.components ?? {},
   };
 }
 

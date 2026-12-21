@@ -1,4 +1,6 @@
 import { BUTTON_SIZES, CHECKBOX_SIZES } from '../core/scales';
+import { toCSSDeclarations } from '../core/componentStyle';
+import { cssApi, type CssApiComponent } from '../core/cssApi';
 import { defaultThemeConfig, type ThemeConfig } from './config';
 
 /** Chave usada quando o app não nomeia nenhum tema. */
@@ -108,6 +110,57 @@ export function selectorFor(key: string, scheme: Scheme, defaultTheme: string): 
     : `[data-theme="${key}"][data-scheme="${scheme}"]`;
 }
 
+/**
+ * Prefixo que restringe um override de componente ao tema que o declarou.
+ *
+ * `:where()` zera a especificidade do prefixo: o que conta é o seletor da
+ * parte, igual para todo tema, e a ordem decide entre temas — o padrão vem
+ * primeiro. O padrão vale também sem `data-theme` no <html>, que é o caso
+ * de um app sem provider.
+ */
+function overridePrefix(key: string, defaultTheme: string): string {
+  return key === defaultTheme
+    ? `:where(:root:not([data-theme]), [data-theme="${key}"])`
+    : `:where([data-theme="${key}"])`;
+}
+
+/**
+ * Seletor de uma parte com especificidade (0,2,0).
+ *
+ * Precisa vencer a regra base da parte (0,1,0) e empatar com as de variante e
+ * tamanho (0,2,0), que ele vence por vir depois; e precisa PERDER para as de
+ * interação, como `.haquick-btn:hover:not(:disabled)` (0,3,0), senão um
+ * `backgroundColor` no override apagaria o hover. Repetir a classe é o jeito
+ * de chegar exatamente em (0,2,0).
+ *
+ * Uma parte que não é a raiz é ancorada nela — o mesmo `haquick-spin` é
+ * spinner do Button e raiz do Spinner — e a âncora vai em `:where()` para
+ * não somar. A parte pode ser descendente da raiz ou a própria raiz com a
+ * segunda classe (Message.system).
+ */
+function partSelector(root: string, part: string): string {
+  if (part === root) return `.${root}.${root}`;
+  return `:where(.${root} .${part}, .${root}.${part}).${part}.${part}`;
+}
+
+function componentRules(config: ThemeConfig, key: string, defaultTheme: string): string[] {
+  const prefix = overridePrefix(key, defaultTheme);
+  const rules: string[] = [];
+  for (const [name, parts] of Object.entries(config.components)) {
+    const entry = cssApi[name as CssApiComponent];
+    if (!entry || !parts) continue;
+    for (const [part, style] of Object.entries(parts)) {
+      const className = (entry.parts as Record<string, string>)[part];
+      if (!className || !style) continue;
+      const declarations = toCSSDeclarations(style);
+      if (declarations.length === 0) continue;
+      const selector = `${prefix} ${partSelector(entry.parts.root, className)}`;
+      rules.push([`${selector} {`, ...declarations.map((d) => `  ${d}`), '}'].join('\n'));
+    }
+  }
+  return rules;
+}
+
 export function generateThemeCSS(
   themes: ThemeMap = { [DEFAULT_THEME]: defaultThemeConfig },
   defaultTheme?: string
@@ -140,5 +193,7 @@ export function generateThemeCSS(
     ),
   ];
 
-  return [...blocks, intentRules(intents)].join('\n\n');
+  const overrides = ordered.flatMap((key) => componentRules(themes[key], key, fallback));
+
+  return [...blocks, intentRules(intents), ...overrides].join('\n\n');
 }

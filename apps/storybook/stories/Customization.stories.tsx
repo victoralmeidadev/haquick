@@ -13,6 +13,7 @@ import {
   Typography,
   XStack,
   YStack,
+  createTheme,
 } from 'haquick/web';
 import { brandTheme } from '../theme';
 
@@ -106,6 +107,29 @@ export const BrandTheme: Story = {
       </YStack>
     );
   },
+};
+
+const pill = createTheme({
+  components: {
+    Button: {
+      root: { borderRadius: 999, paddingHorizontal: 20 },
+      label: { fontWeight: '500', letterSpacing: 0.3 },
+    },
+    Card: { root: { borderRadius: 4, backgroundColor: '$primarySoft', borderColor: '$primary' } },
+    Badge: { root: { borderRadius: 4 } },
+    Input: { root: { borderRadius: 999 }, input: { fontWeight: '500' } },
+  },
+});
+
+export const ComponentOverrides: Story = {
+  render: () => (
+    <XStack gap={4} wrap align="start">
+      <Sample title="Padrão" />
+      <ThemeProvider themes={{ pill }}>
+        <Sample title="createTheme({ components })" />
+      </ThemeProvider>
+    </XStack>
+  ),
 };
 
 export const Elevation: Story = {

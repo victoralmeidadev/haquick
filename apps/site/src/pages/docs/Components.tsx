@@ -87,12 +87,17 @@ export function ActionSection() {
         <Demo
           id="button"
           name="Button"
-          description="variant solid/soft/outline/ghost × intent × size, mais loading, startIcon/endIcon e fullWidth."
+          description="variant solid/soft/outline/ghost × intent × size, mais loading, startIcon/endIcon e fullWidth. Com loading o spinner entra no lugar do startIcon e o botão fica desabilitado."
           code={`<Button intent="primary">Confirmar</Button>
 <Button variant="soft" intent="success">Aprovar</Button>
 <Button variant="outline" intent="error">Excluir</Button>
 <Button variant="ghost" intent="neutral">Cancelar</Button>
-<Button loading>Salvando</Button>`}
+<Button loading>Salvando</Button>
+
+<Button startIcon="+">Novo</Button>
+<Button variant="outline" intent="neutral" endIcon="→">Próximo</Button>
+
+<Button fullWidth>Entrar</Button>`}
         >
           <Button intent="primary">Confirmar</Button>
           <Button variant="soft" intent="success">
@@ -105,6 +110,16 @@ export function ActionSection() {
             Cancelar
           </Button>
           <Button loading>Salvando</Button>
+          <Button startIcon="+">Novo</Button>
+          <Button variant="outline" intent="neutral" endIcon="→">
+            Próximo
+          </Button>
+          <YStack width="100%" gap={2}>
+            <Button fullWidth>Entrar</Button>
+            <Button fullWidth variant="outline" intent="neutral" startIcon="↓">
+              Baixar relatório
+            </Button>
+          </YStack>
         </Demo>
 
         <Demo
@@ -162,14 +177,16 @@ export function FormSection() {
         <Demo
           id="label"
           name="Label + HelperText"
-          description="Os dois átomos que completam um campo: rótulo com required e mensagem de ajuda ou de erro."
-          code={`<Label required>E-mail</Label>
-<Input placeholder="voce@empresa.com" error />
+          description="Os dois átomos que completam um campo: rótulo com required e mensagem de ajuda ou de erro. htmlFor e id associam rótulo e campo na web; no native o par é aceito e ignorado."
+          code={`<Label htmlFor="email" required>E-mail</Label>
+<Input id="email" placeholder="voce@empresa.com" error />
 <HelperText error>Informe um e-mail válido.</HelperText>`}
         >
           <YStack width={260} gap={1}>
-            <Label required>E-mail</Label>
-            <Input placeholder="voce@empresa.com" error />
+            <Label htmlFor="docs-email" required>
+              E-mail
+            </Label>
+            <Input id="docs-email" placeholder="voce@empresa.com" error />
             <HelperText error>Informe um e-mail válido.</HelperText>
           </YStack>
         </Demo>
@@ -693,9 +710,9 @@ export function MotionSection() {
         <Demo
           id="accordion"
           name="Accordion"
-          description="Construído sobre o Collapse. Use AccordionSingle quando só um item pode ficar aberto por vez."
+          description="Construído sobre o Collapse. Cada item é independente: para permitir só um aberto por vez, controle open e onOpenChange no app."
           code={`<Accordion>
-  <AccordionItem first title="Primeira" defaultOpen>
+  <AccordionItem title="Primeira" defaultOpen>
     Conteúdo.
   </AccordionItem>
   <AccordionItem title="Segunda">Conteúdo.</AccordionItem>
@@ -703,7 +720,7 @@ export function MotionSection() {
         >
           <YStack width={360}>
             <Accordion>
-              <AccordionItem first title="O que é universal?" defaultOpen>
+              <AccordionItem title="O que é universal?" defaultOpen>
                 As props. Muda só de qual entry point você importa.
               </AccordionItem>
               <AccordionItem title="Preciso configurar alguma coisa?">

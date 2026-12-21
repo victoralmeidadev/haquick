@@ -1,11 +1,12 @@
 import { createContext, useContext, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { themeColor, radii, useTheme } from './theme';
+import { themeColor, useShadowScale, useTheme, useThemeConfig } from './theme';
+import { useOverrides } from './overrides';
+import type { NativeStyleProps } from './props';
 import { useControllableState } from '../core/useControllableState';
 import { INPUT_FONT, INPUT_PAD, KEYBOARD_TYPE, type InputProps } from '../core/form';
 import { PROGRESS_HEIGHT, RADIO_SIZES, SWITCH_SIZES } from '../core/scales';
-import { defaultShape } from '../tokens/shape';
-import { shadows } from '../tokens/shadows';
+import type { ShadowStyle } from '../tokens/shadows';
 import type {
   ProgressProps,
   RadioGroupProps,
@@ -30,8 +31,12 @@ export function Input({
   multiline,
   rows = 3,
   label,
-}: InputProps) {
+  id,
+  style,
+}: InputProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shape } = useThemeConfig();
+  const parts = useOverrides('Input');
   const [focused, setFocused] = useState(false);
   const pad = INPUT_PAD[size];
 
@@ -39,20 +44,25 @@ export function Input({
 
   return (
     <View
-      style={{
-        flexDirection: 'row',
-        alignItems: multiline ? 'flex-start' : 'center',
-        backgroundColor: disabled ? theme.backgroundPress : theme.background,
-        borderWidth: defaultShape.borderWidth,
-        borderColor: border,
-        borderRadius: radii.radiusMd,
-        paddingHorizontal: pad.x,
-        paddingVertical: pad.y,
-        minHeight: multiline ? undefined : pad.min,
-        opacity: disabled ? 0.5 : 1,
-      }}
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: multiline ? 'flex-start' : 'center',
+          backgroundColor: disabled ? theme.backgroundPress : theme.background,
+          borderWidth: shape.borderWidth,
+          borderColor: border,
+          borderRadius: radii.radiusMd,
+          paddingHorizontal: pad.x,
+          paddingVertical: pad.y,
+          minHeight: multiline ? undefined : pad.min,
+          opacity: disabled ? 0.5 : 1,
+        },
+        parts.root,
+        style,
+      ]}
     >
       <TextInput
+        nativeID={id}
         value={value}
         defaultValue={defaultValue}
         onChangeText={onChangeText}
@@ -74,13 +84,16 @@ export function Input({
         textAlignVertical={multiline ? 'top' : 'center'}
         keyboardType={KEYBOARD_TYPE[inputMode]}
         accessibilityLabel={label}
-        style={{
-          flex: 1,
-          padding: 0,
-          fontSize: INPUT_FONT[size],
-          color: theme.color,
-          minHeight: multiline ? INPUT_FONT[size] * 1.5 * rows : undefined,
-        }}
+        style={[
+          {
+            flex: 1,
+            padding: 0,
+            fontSize: INPUT_FONT[size],
+            color: theme.color,
+            minHeight: multiline ? INPUT_FONT[size] * 1.5 * rows : undefined,
+          },
+          parts.input,
+        ]}
       />
     </View>
   );
@@ -94,11 +107,16 @@ export function Switch({
   intent = 'primary',
   size = 'md',
   label,
-}: SwitchProps) {
+  style,
+}: SwitchProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shadows } = useThemeConfig();
+  const shadowScale = useShadowScale();
+  const parts = useOverrides('Switch');
   const [on, setOn] = useControllableState(checked, defaultChecked, onCheckedChange);
   const s = SWITCH_SIZES[size];
-  const folga = (s.height - s.thumb) / 2;
+  const inset = (s.height - s.thumb) / 2;
+  const thumbShadow = shadows[2] as ShadowStyle;
 
   return (
     <Pressable
@@ -106,16 +124,19 @@ export function Switch({
       accessibilityState={{ checked: on, disabled: !!disabled }}
       disabled={disabled}
       onPress={() => setOn(!on)}
-      style={[styles.row, { gap: 12, opacity: disabled ? 0.5 : 1 }]}
+      style={[styles.row, { gap: 12, opacity: disabled ? 0.5 : 1 }, parts.root, style]}
     >
       <View
-        style={{
-          width: s.track,
-          height: s.height,
-          borderRadius: radii.radiusFull,
-          justifyContent: 'center',
-          backgroundColor: on ? themeColor(theme, intent) : theme.borderColor,
-        }}
+        style={[
+          {
+            width: s.track,
+            height: s.height,
+            borderRadius: radii.radiusFull,
+            justifyContent: 'center',
+            backgroundColor: on ? themeColor(theme, intent) : theme.borderColor,
+          },
+          parts.track,
+        ]}
       >
         <View
           style={[
@@ -124,9 +145,14 @@ export function Switch({
               height: s.thumb,
               borderRadius: radii.radiusFull,
               backgroundColor: '#FFFFFF',
-              marginLeft: on ? s.track - s.thumb - folga : folga,
+              marginLeft: on ? s.track - s.thumb - inset : inset,
             },
-            shadows[2] as object,
+            thumbShadow,
+            {
+              shadowColor: themeColor(theme, 'shadowColor'),
+              shadowOpacity: thumbShadow.shadowOpacity * shadowScale,
+            },
+            parts.thumb,
           ]}
         />
       </View>
@@ -154,14 +180,16 @@ export function RadioGroup({
   size = 'md',
   direction = 'column',
   children,
-}: RadioGroupProps) {
+  style,
+}: RadioGroupProps & NativeStyleProps) {
+  const parts = useOverrides('RadioGroup');
   const [current, setValue] = useControllableState(value, defaultValue, onValueChange);
 
   return (
     <RadioCtx.Provider value={{ value: current, setValue, disabled, intent, size }}>
       <View
         accessibilityRole="radiogroup"
-        style={{ flexDirection: direction, gap: direction === 'row' ? 16 : 12 }}
+        style={[{ flexDirection: direction, gap: direction === 'row' ? 16 : 12 }, parts.root, style]}
       >
         {children}
       </View>
@@ -169,8 +197,19 @@ export function RadioGroup({
   );
 }
 
-export function Radio({ value, checked, onPress, disabled, intent, size, label }: RadioProps) {
+export function Radio({
+  value,
+  checked,
+  onPress,
+  disabled,
+  intent,
+  size,
+  label,
+  style,
+}: RadioProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shape } = useThemeConfig();
+  const parts = useOverrides('Radio');
   const group = useContext(RadioCtx);
 
   const isChecked = checked ?? group?.value === value;
@@ -187,27 +226,33 @@ export function Radio({ value, checked, onPress, disabled, intent, size, label }
         group?.setValue(value);
         onPress?.();
       }}
-      style={[styles.row, { opacity: isDisabled ? 0.5 : 1 }]}
+      style={[styles.row, { opacity: isDisabled ? 0.5 : 1 }, parts.root, style]}
     >
       <View
-        style={{
-          width: box,
-          height: box,
-          borderRadius: radii.radiusFull,
-          borderWidth: defaultShape.controlBorderWidth,
-          borderColor: isChecked ? intentColor : theme.borderColor,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
+        style={[
+          {
+            width: box,
+            height: box,
+            borderRadius: radii.radiusFull,
+            borderWidth: shape.controlBorderWidth,
+            borderColor: isChecked ? intentColor : theme.borderColor,
+            alignItems: 'center',
+            justifyContent: 'center',
+          },
+          parts.control,
+        ]}
       >
         {isChecked ? (
           <View
-            style={{
-              width: box * 0.5,
-              height: box * 0.5,
-              borderRadius: radii.radiusFull,
-              backgroundColor: intentColor,
-            }}
+            style={[
+              {
+                width: box * 0.5,
+                height: box * 0.5,
+                borderRadius: radii.radiusFull,
+                backgroundColor: intentColor,
+              },
+              parts.dot,
+            ]}
           />
         ) : null}
       </View>
@@ -216,34 +261,50 @@ export function Radio({ value, checked, onPress, disabled, intent, size, label }
   );
 }
 
-export function Spinner({ size = 'sm', intent = 'primary', color: fixedColor }: SpinnerProps) {
+export function Spinner({ size = 'sm', intent = 'primary', color: fixedColor, style }: SpinnerProps & NativeStyleProps) {
   const theme = useTheme();
-  return <ActivityIndicator size={size === 'lg' ? 'large' : 'small'} color={fixedColor ?? themeColor(theme, intent)} />;
+  const parts = useOverrides('Spinner');
+  return (
+    <ActivityIndicator
+      size={size === 'lg' ? 'large' : 'small'}
+      color={fixedColor ?? themeColor(theme, intent)}
+      style={[parts.root, style]}
+    />
+  );
 }
 
-export function Progress({ value = 0, intent = 'primary', size = 'md' }: ProgressProps) {
+export function Progress({ value = 0, intent = 'primary', size = 'md', style }: ProgressProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii } = useThemeConfig();
+  const parts = useOverrides('Progress');
   const pct = Math.min(100, Math.max(0, value));
 
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ now: pct, min: 0, max: 100 }}
-      style={{
-        width: '100%',
-        height: PROGRESS_HEIGHT[size],
-        overflow: 'hidden',
-        backgroundColor: theme.borderColor,
-        borderRadius: radii.radiusFull,
-      }}
+      style={[
+        {
+          width: '100%',
+          height: PROGRESS_HEIGHT[size],
+          overflow: 'hidden',
+          backgroundColor: theme.borderColor,
+          borderRadius: radii.radiusFull,
+        },
+        parts.root,
+        style,
+      ]}
     >
       <View
-        style={{
-          height: '100%',
-          width: `${pct}%`,
-          backgroundColor: themeColor(theme, intent),
-          borderRadius: radii.radiusFull,
-        }}
+        style={[
+          {
+            height: '100%',
+            width: `${pct}%`,
+            backgroundColor: themeColor(theme, intent),
+            borderRadius: radii.radiusFull,
+          },
+          parts.bar,
+        ]}
       />
     </View>
   );

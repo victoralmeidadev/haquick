@@ -10,6 +10,12 @@ const THEMES = {
   default: createTheme(),
   natal: createTheme({
     colors: { primary: '#C8102E', secondary: '#046A38' },
+    // Overrides por componente: valem na web (CSS gerado) e no native.
+    components: {
+      Button: { root: { borderRadius: 999, paddingHorizontal: 20 }, label: { letterSpacing: 0.3 } },
+      Card: { root: { borderRadius: 4 } },
+      Badge: { root: { borderRadius: 4, backgroundColor: '$secondary' } },
+    },
     schemes: {
       light: {
         surfaces: { background: '#FFF8F5', backgroundHover: '#FBE9E3', borderColor: '#EFD6CE' },

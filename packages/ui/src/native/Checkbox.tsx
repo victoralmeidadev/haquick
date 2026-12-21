@@ -1,7 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { themeColor, radii, useTheme } from './theme';
+import { themeColor, useTheme, useThemeConfig } from './theme';
+import { useOverrides } from './overrides';
+import type { NativeStyleProps } from './props';
 import { CHECKBOX_LABEL_FONT, CHECKBOX_SIZES } from '../core/scales';
-import { defaultShape } from '../tokens/shape';
 import { useControllableState } from '../core/useControllableState';
 import type { CheckboxProps } from '../core/types';
 
@@ -14,8 +15,11 @@ export function Checkbox({
   intent = 'primary',
   size = 'md',
   label,
-}: CheckboxProps) {
+  style,
+}: CheckboxProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shape } = useThemeConfig();
+  const parts = useOverrides('Checkbox');
   const [isChecked, setIsChecked] = useControllableState(checked, defaultChecked, onCheckedChange);
 
   const box = CHECKBOX_SIZES[size];
@@ -29,7 +33,7 @@ export function Checkbox({
       accessibilityState={{ checked: indeterminate ? 'mixed' : isChecked, disabled: !!disabled }}
       disabled={disabled}
       onPress={() => setIsChecked(!isChecked)}
-      style={[styles.row, { opacity: disabled ? 0.5 : 1 }]}
+      style={[styles.row, { opacity: disabled ? 0.5 : 1 }, parts.root, style]}
     >
       <View
         style={[
@@ -37,10 +41,12 @@ export function Checkbox({
           {
             width: box,
             height: box,
+            borderWidth: shape.controlBorderWidth,
             borderRadius: radii.radiusXs,
             borderColor: filled ? intentColor : theme.borderColor,
             backgroundColor: filled ? intentColor : 'transparent',
           },
+          parts.control,
         ]}
       >
         {indeterminate ? (
@@ -61,7 +67,7 @@ export function Checkbox({
       </View>
 
       {label != null ? (
-        <Text style={{ fontSize: CHECKBOX_LABEL_FONT[size], color: theme.color }}>{label}</Text>
+        <Text style={[{ fontSize: CHECKBOX_LABEL_FONT[size], color: theme.color }, parts.label]}>{label}</Text>
       ) : null}
     </Pressable>
   );
@@ -72,6 +78,5 @@ const styles = StyleSheet.create({
   box: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: defaultShape.controlBorderWidth,
   },
 });

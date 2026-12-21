@@ -1,9 +1,28 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { themeColor, radii, useTheme } from './theme';
+import { useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { themeColor, useTheme, useThemeConfig } from './theme';
+import { useOverrides } from './overrides';
+import type { NativeStyleProps } from './props';
 import { BUTTON_SIZES, VARIANT_SLOTS, slot } from '../core/scales';
-import { defaultShape } from '../tokens/shape';
 import type { ButtonProps } from '../core/types';
+
+function Icon({
+  children,
+  color,
+  size,
+  style,
+}: {
+  children: ReactNode;
+  color?: string;
+  size: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[styles.icon, style]}>
+      {typeof children === 'string' ? <Text style={{ color, fontSize: size }}>{children}</Text> : children}
+    </View>
+  );
+}
 
 export function Button({
   children,
@@ -13,9 +32,14 @@ export function Button({
   disabled,
   loading,
   fullWidth,
+  startIcon,
+  endIcon,
   onPress,
-}: ButtonProps) {
+  style,
+}: ButtonProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shape } = useThemeConfig();
+  const parts = useOverrides('Button');
   const [pressed, setPressed] = useState(false);
 
   const slots = VARIANT_SLOTS[variant];
@@ -28,6 +52,7 @@ export function Button({
     : themeColor(theme, slot(intent, slots.bg === 'Soft' ? 'SoftHover' : 'Press'));
 
   const text = themeColor(theme, slot(intent, slots.fg));
+  const isText = typeof children === 'string' || typeof children === 'number';
 
   return (
     <Pressable
@@ -42,18 +67,38 @@ export function Button({
         {
           paddingVertical: dims.padY,
           paddingHorizontal: dims.padX,
+          borderWidth: shape.borderWidth,
           borderRadius: size === 'sm' ? radii.radiusSm : radii.radiusMd,
           backgroundColor: pressed ? pressBackground : baseBackground,
           borderColor: themeColor(theme, slot(intent, slots.border)) ?? 'transparent',
           opacity: disabled || loading ? 0.5 : 1,
         },
-        fullWidth ? styles.cheio : null,
+        fullWidth ? styles.full : null,
+        parts.root,
+        style,
       ]}
     >
-      {loading ? <ActivityIndicator size="small" color={text} /> : null}
-      <Text style={[styles.text, { fontSize: dims.font, lineHeight: dims.line, color: text }]}>
-        {children}
-      </Text>
+      {loading ? (
+        <ActivityIndicator size="small" color={text} />
+      ) : startIcon ? (
+        <Icon color={text} size={dims.font} style={parts.icon}>
+          {startIcon}
+        </Icon>
+      ) : null}
+
+      {children == null ? null : isText ? (
+        <Text style={[styles.text, { fontSize: dims.font, lineHeight: dims.line, color: text }, parts.label]}>
+          {children}
+        </Text>
+      ) : (
+        children
+      )}
+
+      {endIcon ? (
+        <Icon color={text} size={dims.font} style={parts.icon}>
+          {endIcon}
+        </Icon>
+      ) : null}
     </Pressable>
   );
 }
@@ -64,11 +109,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    borderWidth: defaultShape.borderWidth,
     alignSelf: 'flex-start',
   },
-  cheio: { alignSelf: 'stretch', width: '100%' },
+  full: { alignSelf: 'stretch', width: '100%' },
   text: { fontWeight: '600' },
+  icon: { alignItems: 'center', justifyContent: 'center' },
 });
 
 export const ButtonRow = View;

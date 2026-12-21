@@ -63,7 +63,13 @@ export type LinkProps = {
   onPress?: () => void;
 };
 
-export type LabelProps = { children?: ReactNode; required?: boolean; size?: Size };
+export type LabelProps = {
+  children?: ReactNode;
+  required?: boolean;
+  size?: Size;
+  /** Id do campo que o rótulo descreve. Na web vira `for`; no native não tem efeito. */
+  htmlFor?: string;
+};
 export type HelperTextProps = { children?: ReactNode; error?: boolean };
 
 export type SwitchProps = {

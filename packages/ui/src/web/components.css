@@ -41,6 +41,14 @@
 .haquick-btn:active:not(:disabled) { background: var(--bg-press); }
 .haquick-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .haquick-btn:focus-visible { outline: 2px solid var(--i); outline-offset: 2px; }
+.haquick-btn-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
+.haquick-btn-label { display: inline-block; }
+
+.haquick-stack { display: flex; }
+.haquick-stack[data-direction='row'] { flex-direction: row; }
+.haquick-stack[data-direction='column'] { flex-direction: column; }
+.haquick-spacer { flex-shrink: 0; }
+.haquick-spacer[data-fill='true'] { flex-grow: 1; }
 
 .haquick-spin {
   width: 14px; height: 14px; border-radius: 50%;

@@ -12,8 +12,6 @@ import type {
   ThemeProviderProps,
 } from '../core/theme';
 
-export const radii = defaultThemeConfig.radii;
-
 export type Theme = ThemeConfig['themes']['light'];
 
 function subscribeToSystem(onChange: () => void) {
@@ -31,6 +29,8 @@ export function useSystemMode(): ResolvedThemeMode {
 
 type ThemeContextValue = ThemeControl & {
   resolved: Theme;
+  /** O tema inteiro em vigor: raios, espessuras e escala de sombras. */
+  config: ThemeConfig;
   /** Fator de opacidade da sombra do scheme em vigor. */
   shadowScale: number;
   hasProvider: boolean;
@@ -44,6 +44,7 @@ const FALLBACK: ThemeContextValue = {
   theme: DEFAULT_THEME,
   themes: [DEFAULT_THEME],
   resolved: defaultThemeConfig.themes.light,
+  config: defaultThemeConfig,
   shadowScale: defaultThemeConfig.shadowOpacityScale.light,
   hasProvider: false,
   setMode: () => {},
@@ -84,13 +85,14 @@ export function ThemeProvider({
       theme: currentTheme,
       themes: names.split(','),
       resolved,
+      config: active,
       shadowScale,
       hasProvider: true,
       setMode,
       setTheme,
       toggle: () => setMode(resolvedMode === 'dark' ? 'light' : 'dark'),
     }),
-    [currentMode, resolvedMode, currentTheme, names, resolved, shadowScale, setMode, setTheme]
+    [currentMode, resolvedMode, currentTheme, names, resolved, active, shadowScale, setMode, setTheme]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
@@ -102,6 +104,17 @@ export function ThemeProvider({
  */
 export function useTheme(): Theme {
   return useContext(ThemeContext).resolved;
+}
+
+/**
+ * Interno: geometria do tema em vigor — raios, espessuras e sombras.
+ *
+ * É por aqui que `createTheme({ shape, shadows })` chega aos componentes
+ * native. Ler esses valores do módulo, como antes, congelava a geometria no
+ * tema padrão: o provider trocava as cores e nada mais.
+ */
+export function useThemeConfig(): ThemeConfig {
+  return useContext(ThemeContext).config;
 }
 
 /**

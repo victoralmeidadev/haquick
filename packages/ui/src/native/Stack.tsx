@@ -1,10 +1,14 @@
 import { View } from 'react-native';
 import { ALIGN_CSS, JUSTIFY_CSS, type StackProps } from '../core/layout';
 import { space } from '../tokens/spacing';
+import { useOverrides } from './overrides';
+import type { NativeStyleProps } from './props';
 
-function stackStyle(direcao: 'row' | 'column', p: StackProps) {
+type Props = StackProps & NativeStyleProps;
+
+function stackStyle(direction: 'row' | 'column', p: StackProps) {
   return {
-    flexDirection: direcao,
+    flexDirection: direction,
     gap: space(p.gap),
     padding: space(p.padding),
     alignItems: p.align ? (ALIGN_CSS[p.align] as 'center') : undefined,
@@ -16,12 +20,14 @@ function stackStyle(direcao: 'row' | 'column', p: StackProps) {
   };
 }
 
-export function XStack({ children, ...p }: StackProps) {
-  return <View style={stackStyle('row', p)}>{children}</View>;
+export function XStack({ children, style, ...p }: Props) {
+  const parts = useOverrides('Stack');
+  return <View style={[stackStyle('row', p), parts.root, style]}>{children}</View>;
 }
 
-export function YStack({ children, ...p }: StackProps) {
-  return <View style={stackStyle('column', p)}>{children}</View>;
+export function YStack({ children, style, ...p }: Props) {
+  const parts = useOverrides('Stack');
+  return <View style={[stackStyle('column', p), parts.root, style]}>{children}</View>;
 }
 
 export const Stack = YStack;

@@ -10,8 +10,14 @@ export type ButtonProps = {
   intent?: ColorIntent;
   size?: Size;
   disabled?: boolean;
+  /** Mostra o spinner no lugar de `startIcon` e desabilita o botão. */
   loading?: boolean;
+  /** Ocupa toda a largura do container. */
   fullWidth?: boolean;
+  /** Ícone antes do texto. */
+  startIcon?: React.ReactNode;
+  /** Ícone depois do texto. */
+  endIcon?: React.ReactNode;
   onPress?: () => void;
 };
 

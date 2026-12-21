@@ -162,3 +162,60 @@ describe('mapa de temas', () => {
     expect(source).not.toContain('[data-theme="natal"]');
   });
 });
+
+describe('overrides por componente', () => {
+  const natal = createTheme({
+    components: {
+      Button: {
+        root: { borderRadius: 999, paddingHorizontal: 20, opacity: 0.9, backgroundColor: '$primarySoft' },
+        label: { fontWeight: '500', textTransform: 'uppercase' },
+      },
+      Message: { system: { paddingVertical: 4 } },
+    },
+  });
+
+  it('não emite nada sem overrides', () => {
+    expect(css()).not.toContain(':where(');
+  });
+
+  it('gera a regra da raiz com a classe repetida e o prefixo do tema', () => {
+    const source = generateThemeCSS({ default: defaultThemeConfig, natal }, 'default');
+    expect(source).toContain(':where([data-theme="natal"]) .haquick-btn.haquick-btn {');
+  });
+
+  it('o tema padrão vale sem provider e com data-theme', () => {
+    const source = generateThemeCSS({ default: natal }, 'default');
+    expect(source).toContain(
+      ':where(:root:not([data-theme]), [data-theme="default"]) .haquick-btn.haquick-btn {'
+    );
+  });
+
+  it('ancora a parte na raiz, como descendente ou como a própria raiz', () => {
+    const source = generateThemeCSS({ default: natal }, 'default');
+    expect(source).toContain(
+      ':where(.haquick-btn .haquick-btn-label, .haquick-btn.haquick-btn-label).haquick-btn-label.haquick-btn-label {'
+    );
+    expect(source).toContain(
+      ':where(.haquick-msg-row .haquick-msg-system, .haquick-msg-row.haquick-msg-system).haquick-msg-system.haquick-msg-system {'
+    );
+  });
+
+  it('converte o estilo portável para CSS', () => {
+    const source = generateThemeCSS({ default: natal }, 'default');
+    const rule = bloco(source, ':where(:root:not([data-theme]), [data-theme="default"]) .haquick-btn.haquick-btn');
+    expect(rule).toContain('border-radius: 999px;');
+    expect(rule).toContain('padding-inline: 20px;');
+    expect(rule).toContain('opacity: 0.9;');
+    expect(rule).toContain('background-color: var(--haquick-primarySoft);');
+    const label = source.slice(source.indexOf('.haquick-btn-label.haquick-btn-label {'));
+    expect(label).toContain('font-weight: 500;');
+    expect(label).toContain('text-transform: uppercase;');
+  });
+
+  it('vem depois das regras de intenção', () => {
+    const source = generateThemeCSS({ default: natal }, 'default');
+    expect(source.indexOf('--i: var(--haquick-primary)')).toBeLessThan(
+      source.indexOf('.haquick-btn.haquick-btn {')
+    );
+  });
+});

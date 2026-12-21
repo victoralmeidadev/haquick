@@ -177,10 +177,69 @@ atributos no elemento:
 
 No native, onde o tema é Context, basta aninhar outro `<ThemeProvider>`.
 
-**Limitação conhecida:** no React Native, `themes` muda cores e superfícies,
-mas não raios nem sombras. Esses valores são lidos do módulo, dentro de
-`StyleSheet.create`, antes de o Context existir. Na web todos os eixos
-funcionam.
+Os seis eixos do `createTheme` (`colors`, `palette`, `schemes`, `shape`,
+`shadows`, `components`) valem nas duas plataformas: na web viram custom
+properties e CSS gerado; no React Native os componentes leem cores, geometria,
+sombras e overrides do provider.
+
+### Por componente
+
+Quatro camadas, da mais ampla para a mais pontual. Cada componente tem partes
+com nome (`root` é sempre a raiz), e é por esse nome que as camadas 2 e 3 o
+alcançam.
+
+1. **Tema** — `createTheme` muda todos os componentes de uma vez, nas duas
+   plataformas.
+2. **Tema, por tipo de componente (web e native)** — `components`, no
+   `createTheme`, recebe estilo por componente e por parte. Na web vira CSS
+   gerado sobre a classe da parte, emitido depois do da biblioteca; no React
+   Native cada componente lê a sua parte do provider.
+
+   ```ts
+   const theme = createTheme({
+     components: {
+       Button: { root: { borderRadius: 999 }, label: { fontWeight: '500' } },
+       Alert: { root: { backgroundColor: '$primarySoft', borderColor: '$primary' } },
+     },
+   });
+   ```
+
+   O estilo é o subconjunto que as duas plataformas leem igual (`ComponentStyle`):
+   cores, borda, raio, espaçamento, dimensões, flex e tipografia; números são
+   px. Uma cor prefixada com `$` é um slot do tema e segue o claro/escuro. Na
+   web a regra tem especificidade (0,2,0): vence a base, a variante e o
+   tamanho, e perde de propósito para hover e press. As partes que o native
+   aplica estão em `cssApi[Componente].native`.
+3. **Classes documentadas (web)** — cada componente escreve classes estáveis
+   com o prefixo `haquick-` e expõe estado e variante em atributos `data-*`.
+   Um seletor no CSS do app muda todos os componentes daquele tipo. A lista
+   sai tipada de `haquick/web` e é conferida contra a folha de estilo pela
+   suíte de testes.
+
+   ```css
+   /* app.css */
+   .haquick-btn { border-radius: 999px; }
+   .haquick-alert[data-intent='error'] { --bg: #FEE2E2; }
+   ```
+
+   ```ts
+   import { classes, cssApi } from 'haquick/web';
+   classes.Button.root;          // 'haquick-btn'
+   cssApi.Button.states;         // atributos e pseudo-classes, com descrição
+   ```
+
+4. **Uma instância** — todo componente aceita na raiz um escape hatch da sua
+   plataforma: `className` e `style` na web, `style` (`StyleProp`) no React
+   Native. Entram por último, então vencem o que o componente calcula.
+
+   ```tsx
+   <Button className="cta" style={{ minWidth: 200 }}>Assinar</Button>   // web
+   <Button style={{ minWidth: 200 }}>Assinar</Button>                    // native
+   ```
+
+   Essas props não fazem parte da API compartilhada de propósito: um `style`
+   comum às duas plataformas seria a interseção de `CSSProperties` com
+   `ViewStyle`, pequeno demais para servir.
 
 ### Intenções novas
 
@@ -208,6 +267,15 @@ Dois eixos independentes se repetem em quase todo componente:
 
 `intent="error"` com `variant="outline"` dá um botão de borda vermelha, não um
 botão vermelho.
+
+O `Button` completa a API com `size`, `loading`, `fullWidth`, `startIcon` e
+`endIcon`. Com `loading`, o spinner entra no lugar do `startIcon` e o botão
+fica desabilitado.
+
+```tsx
+<Button startIcon="+" onPress={create}>Novo</Button>
+<Button fullWidth loading>Entrando</Button>
+```
 
 ## Espaçamento
 
@@ -237,9 +305,11 @@ Cada componente expõe apenas as props que declara. Contêineres (`Card`,
 ```tsx
 <Card raised={2} gap={3} width={280}>   ✅
 <Badge marginTop={8}>                   ❌ não existe
+<Badge style={{ marginTop: 8 }}>        ✅ escape hatch, por plataforma
 ```
 
-Layout de aplicação fica no CSS do seu app.
+Layout de aplicação fica no CSS do seu app (web) ou no `style` da raiz
+(native) — veja "Por componente".
 
 ## Sombras
 

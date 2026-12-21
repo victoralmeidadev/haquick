@@ -20,6 +20,7 @@ import {
 } from './docs/Components';
 import {
   BordersSection,
+  ComponentApiSection,
   IntentsSection,
   NamedThemesSection,
   PaletteSection,
@@ -50,6 +51,7 @@ const SECTIONS: Record<string, () => ReactNode> = {
   'runtime-themes': RuntimeThemesSection,
   borders: BordersSection,
   shadows: ShadowsSection,
+  'component-api': ComponentApiSection,
 };
 
 export function Docs({

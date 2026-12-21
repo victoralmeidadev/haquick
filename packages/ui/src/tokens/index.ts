@@ -5,3 +5,6 @@ export * from './themes';
 export * from './spacing';
 export * from './config';
 export * from './css';
+export type { ComponentStyle, ThemeColor } from '../core/componentStyle';
+export { classes, cssApi } from '../core/cssApi';
+export type { CssApiComponent, CssApiEntry } from '../core/cssApi';

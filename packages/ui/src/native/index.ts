@@ -13,6 +13,7 @@ export {
   useThemeMode,
 } from './theme';
 export type { Theme } from './theme';
+export type { NativeStyleProps, NativeTextStyleProps } from './props';
 
 export {
   Avatar,
@@ -84,4 +85,5 @@ export type {
   ListTemplateProps,
 } from '../core/templates';
 export { createTheme, defaultThemeConfig } from '../tokens/config';
-export type { ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentOverrides, ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentStyle, ThemeColor } from '../core/componentStyle';

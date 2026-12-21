@@ -16,6 +16,8 @@ export type InputProps = {
   multiline?: boolean;
   rows?: number;
   label?: string;
+  /** Id do campo, para associar a um `<Label htmlFor>`. No native vira `nativeID`. */
+  id?: string;
 };
 
 export const INPUT_FONT: Record<Size, number> = { sm: 13, md: 15, lg: 17 };

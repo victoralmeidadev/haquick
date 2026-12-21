@@ -6,6 +6,55 @@ Enquanto a versão for `0.x`, **um minor pode quebrar a API** — veja
 
 ## [Não publicado]
 
+### Adicionado
+
+- **`createTheme({ components })`: estilo por componente e por parte, nas
+  duas plataformas.** `{ Button: { root: { borderRadius: 999 }, label: {
+  fontWeight: '500' } } }`. Na web vira CSS gerado sobre a classe da parte,
+  com especificidade (0,2,0) e emitido depois do da biblioteca; no native
+  cada componente aplica a sua parte lida do provider. O estilo é o
+  subconjunto portável `ComponentStyle`, e uma cor `'$slot'` segue o
+  claro/escuro. `cssApi[Componente].native` lista as partes que o native
+  aplica; `Tooltip`, `Grid` e `DataTable` são só web.
+- **`Button` com `startIcon` e `endIcon`**, nas duas plataformas. Com
+  `loading`, o spinner entra no lugar do `startIcon`. `fullWidth` continua
+  como está e passa a aparecer na documentação e nas stories.
+- **Anatomia declarada.** `haquick/web` e `haquick/tokens` exportam `classes`
+  (parte → classe, tipado) e `cssApi` (partes, atributos de estado e partes
+  aplicadas no native). Um teste exige que o manifesto e as folhas de estilo
+  coincidam nos dois sentidos.
+  Partes que só tinham estilo inline ganharam classe: `haquick-stack`,
+  `haquick-spacer`, `haquick-radio-group`, `haquick-input`,
+  `haquick-card-title`, `haquick-stat`, `haquick-li-body`, `haquick-ph-body`,
+  as partes do `Message`, do `ToolCall` e do `Composer`, entre outras.
+- **Escape hatch por plataforma na raiz de todo componente:** `className` e
+  `style` na web, `style` (`StyleProp`) no React Native. Tipos
+  `WebStyleProps`, `NativeStyleProps` e `NativeTextStyleProps`.
+- `Input` aceita `id` (`nativeID` no native) e `Label` aceita `htmlFor`, para
+  associar rótulo e campo.
+
+### Corrigido
+
+- **No React Native, `createTheme({ shape, shadows })` passa a ter efeito.**
+  Raios, espessuras e a escala de sombras saem do provider, não mais do
+  módulo. A limitação registrada na 0.1.0 deixa de existir.
+- `Link` com `href` e sem `onPress` no native abre a URL no navegador do
+  sistema; antes não fazia nada.
+- `Chip` com `onPress` na web entra na ordem de tabulação e responde a Enter e
+  espaço; o botão de remover não dispara mais o `onPress` do chip.
+- `Button` no native aceita `children` que não seja texto sem envolvê-lo em
+  `Text`.
+- Polegar do `Switch` no native usava uma cor de sombra inválida
+  (`$shadowColor`); agora usa a do tema, com o fator de opacidade do scheme.
+- Documentação: o `Button` prometia `startIcon`/`endIcon` sem tê-los; o
+  Accordion mencionava um `AccordionSingle` inexistente e passava `first`
+  à mão, que a `<Accordion>` já preenche.
+
+### Alterado
+
+- `XStack`/`YStack` escrevem `haquick-stack` com `data-direction`; o `display:
+  flex` e a direção vêm do CSS, não mais de estilo inline.
+
 ## [0.1.1] — 2026-09-05
 
 - **Nova paleta padrão.** Uma cor de marca (índigo `#3B5BDB`), secondary em

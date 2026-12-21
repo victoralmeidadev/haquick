@@ -99,6 +99,7 @@ export const NAV: NavGroup[] = [
       { id: 'runtime-themes', label: 'Claro e escuro' },
       { id: 'borders', label: 'Bordas' },
       { id: 'shadows', label: 'Sombras' },
+      { id: 'component-api', label: 'Por componente' },
     ],
   },
 ];

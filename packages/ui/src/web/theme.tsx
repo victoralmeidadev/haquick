@@ -13,8 +13,6 @@ import type {
 
 export type Theme = ThemeConfig['themes']['light'];
 
-export const radii = defaultThemeConfig.radii;
-
 export { generateThemeCSS };
 
 let injected = false;

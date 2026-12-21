@@ -8,7 +8,9 @@ import GorhomBottomSheet, {
   BottomSheetView,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { radii, useTheme } from './theme';
+import { useTheme, useThemeConfig } from './theme';
+import { useOverrides } from './overrides';
+import type { NativeStyleProps } from './props';
 import { useControllableState } from '../core/useControllableState';
 import {
   DEFAULT_SNAP_POINTS,
@@ -17,7 +19,6 @@ import {
   type SnapPoint,
 } from '../core/sheet';
 import { Typography } from './primitives';
-import { defaultShape } from '../tokens/shape';
 
 /**
  * Obrigatório na raiz do app native.
@@ -44,8 +45,11 @@ export function BottomSheet({
   snapPoints = DEFAULT_SNAP_POINTS,
   hideHandle,
   dismissible = true,
-}: BottomSheetProps) {
+  style,
+}: BottomSheetProps & NativeStyleProps) {
   const theme = useTheme();
+  const { radii, shape } = useThemeConfig();
+  const parts = useOverrides('BottomSheet');
   const ref = useRef<BottomSheetModal>(null);
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
 
@@ -93,21 +97,26 @@ export function BottomSheet({
         setOpen(false);
       }}
     >
-      <BottomSheetView style={styles.content}>
-        {title ? <Typography variant="h6">{title}</Typography> : null}
+      <BottomSheetView style={[styles.content, parts.root, style]}>
+        {title ? (
+          <Typography variant="h6" style={parts.title}>
+            {title}
+          </Typography>
+        ) : null}
         {description ? (
-          <Typography variant="body2" intent="neutral">
+          <Typography variant="body2" intent="neutral" style={parts.description}>
             {description}
           </Typography>
         ) : null}
 
-        <View style={styles.body}>{children}</View>
+        <View style={[styles.body, parts.body]}>{children}</View>
 
         {footer ? (
           <View
             style={[
               styles.footer,
-              { borderTopWidth: defaultShape.borderWidth, borderTopColor: theme.borderColor },
+              { borderTopWidth: shape.borderWidth, borderTopColor: theme.borderColor },
+              parts.footer,
             ]}
           >
             {footer}

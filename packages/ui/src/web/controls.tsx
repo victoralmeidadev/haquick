@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { useControllableState } from '../core/useControllableState';
 import { INPUT_FONT, INPUT_PAD, type InputProps } from '../core/form';
 import { PROGRESS_HEIGHT, RADIO_SIZES, SWITCH_SIZES } from '../core/scales';
@@ -28,12 +29,17 @@ export function Input({
   multiline,
   rows = 3,
   label,
-}: InputProps) {
+  id,
+  className,
+  style,
+}: InputProps & WebStyleProps) {
   applyTheme();
   const [focused, setFocused] = useState(false);
   const pad = INPUT_PAD[size];
 
-  const comuns = {
+  const shared = {
+    id,
+    className: 'haquick-input',
     value,
     defaultValue,
     placeholder,
@@ -55,18 +61,22 @@ export function Input({
 
   return (
     <div
-      className="haquick-field"
+      className={cx('haquick-field', className)}
       data-focused={focused && !error ? 'true' : undefined}
       data-error={error ? 'true' : undefined}
       data-disabled={disabled ? 'true' : undefined}
       data-multiline={multiline ? 'true' : undefined}
-      style={{ padding: `${pad.y}px ${pad.x}px`, minHeight: multiline ? undefined : pad.min }}
+      style={{
+        padding: `${pad.y}px ${pad.x}px`,
+        minHeight: multiline ? undefined : pad.min,
+        ...style,
+      }}
     >
       {multiline ? (
-        <textarea {...comuns} rows={rows} />
+        <textarea {...shared} rows={rows} />
       ) : (
         <input
-          {...comuns}
+          {...shared}
           type={secure ? 'password' : 'text'}
           inputMode={inputMode === 'text' ? undefined : inputMode}
         />
@@ -83,14 +93,20 @@ export function Switch({
   intent = 'primary',
   size = 'md',
   label,
-}: SwitchProps) {
+  className,
+  style,
+}: SwitchProps & WebStyleProps) {
   applyTheme();
   const [on, setOn] = useControllableState(checked, defaultChecked, onCheckedChange);
   const s = SWITCH_SIZES[size];
-  const folga = (s.height - s.thumb) / 2;
+  const inset = (s.height - s.thumb) / 2;
 
   return (
-    <label className="haquick-sw-row" data-disabled={disabled ? 'true' : undefined}>
+    <label
+      className={cx('haquick-sw-row', className)}
+      data-disabled={disabled ? 'true' : undefined}
+      style={style}
+    >
       <button
         type="button"
         role="switch"
@@ -108,7 +124,7 @@ export function Switch({
           style={{
             width: s.thumb,
             height: s.thumb,
-            marginLeft: on ? s.track - s.thumb - folga : folga,
+            marginLeft: on ? s.track - s.thumb - inset : inset,
           }}
         />
       </button>
@@ -136,7 +152,9 @@ export function RadioGroup({
   size = 'md',
   direction = 'column',
   children,
-}: RadioGroupProps) {
+  className,
+  style,
+}: RadioGroupProps & WebStyleProps) {
   applyTheme();
   const [current, setValue] = useControllableState(value, defaultValue, onValueChange);
 
@@ -144,11 +162,9 @@ export function RadioGroup({
     <RadioCtx.Provider value={{ value: current, setValue, disabled, intent, size }}>
       <div
         role="radiogroup"
-        style={{
-          display: 'flex',
-          flexDirection: direction,
-          gap: direction === 'row' ? 16 : 12,
-        }}
+        className={cx('haquick-radio-group', className)}
+        data-direction={direction}
+        style={style}
       >
         {children}
       </div>
@@ -156,25 +172,38 @@ export function RadioGroup({
   );
 }
 
-export function Radio({ value, checked, onPress, disabled, intent, size, label }: RadioProps) {
+export function Radio({
+  value,
+  checked,
+  onPress,
+  disabled,
+  intent,
+  size,
+  label,
+  className,
+  style,
+}: RadioProps & WebStyleProps) {
   applyTheme();
   const group = useContext(RadioCtx);
 
   const isChecked = checked ?? group?.value === value;
   const isDisabled = disabled ?? group?.disabled;
-  const themeColor = intent ?? group?.intent ?? 'primary';
-  const tam = size ?? group?.size ?? 'md';
-  const box = RADIO_SIZES[tam];
+  const color = intent ?? group?.intent ?? 'primary';
+  const box = RADIO_SIZES[size ?? group?.size ?? 'md'];
 
   return (
-    <label className="haquick-radio-row" data-disabled={isDisabled ? 'true' : undefined}>
+    <label
+      className={cx('haquick-radio-row', className)}
+      data-disabled={isDisabled ? 'true' : undefined}
+      style={style}
+    >
       <button
         type="button"
         role="radio"
         aria-checked={!!isChecked}
         disabled={isDisabled}
         className="haquick-radio"
-        data-intent={themeColor}
+        data-intent={color}
         data-checked={isChecked ? 'true' : undefined}
         style={{ width: box, height: box }}
         onClick={() => {
@@ -191,7 +220,7 @@ export function Radio({ value, checked, onPress, disabled, intent, size, label }
   );
 }
 
-export function Spinner({ size = 'sm', intent = 'primary', color }: SpinnerProps) {
+export function Spinner({ size = 'sm', intent = 'primary', color, className, style }: SpinnerProps & WebStyleProps) {
   applyTheme();
   const box = size === 'lg' ? 32 : 16;
   const thickness = size === 'lg' ? 3 : 2;
@@ -200,29 +229,30 @@ export function Spinner({ size = 'sm', intent = 'primary', color }: SpinnerProps
     <span
       role="progressbar"
       aria-label="Carregando"
-      className="haquick-spin"
+      className={cx('haquick-spin', className)}
       style={{
         width: box,
         height: box,
         borderWidth: thickness,
         borderTopColor: color ?? `var(--haquick-${intent})`,
+        ...style,
       }}
     />
   );
 }
 
-export function Progress({ value = 0, intent = 'primary', size = 'md' }: ProgressProps) {
+export function Progress({ value = 0, intent = 'primary', size = 'md', className, style }: ProgressProps & WebStyleProps) {
   applyTheme();
   const pct = Math.min(100, Math.max(0, value));
 
   return (
     <div
-      className="haquick-track"
+      className={cx('haquick-track', className)}
       role="progressbar"
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      style={{ height: PROGRESS_HEIGHT[size] }}
+      style={{ height: PROGRESS_HEIGHT[size], ...style }}
     >
       <div className="haquick-bar" data-intent={intent} style={{ width: `${pct}%` }} />
     </div>
