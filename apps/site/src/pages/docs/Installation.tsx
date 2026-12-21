@@ -142,14 +142,17 @@ export default function App() {
 
       <Typography variant="body2" intent="neutral">
         Verificado com Expo SDK 57: React Native 0.86, Reanimated 4.5, worklets 0.10 e gesture
-        handler 2.32.
+        handler 2.32. Também relatado funcionando no Expo SDK 53 (React Native 0.79, Nova
+        Arquitetura) com Reanimated 4.1 e worklets 0.5.
       </Typography>
 
       <Typography variant="subtitle2">BottomSheet</Typography>
 
       <Typography variant="body2" intent="neutral">
-        Exige quatro peers opcionais e o BottomSheetProvider na raiz da árvore, que já inclui o
-        GestureHandlerRootView pedido pelo Gorhom. O mesmo provider é exportado por haquick/web,
+        Exige quatro peers e o BottomSheetProvider na raiz da árvore. São opcionais de fato:
+        só são carregados quando BottomSheet ou BottomSheetProvider renderizam, então um app que
+        não usa a folha não precisa instalá-los. O provider já inclui o GestureHandlerRootView
+        pedido pelo Gorhom, e o mesmo provider é exportado por haquick/web,
         onde não renderiza nada — o código do app é o mesmo nas duas plataformas.
       </Typography>
 

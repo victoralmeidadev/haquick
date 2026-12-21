@@ -16,8 +16,12 @@ import {
   LayoutSection,
   MotionSection,
   OverlaySection,
+  PageSection,
+  ChatSection,
+  TemplatesSection,
   WebOnlySection,
 } from './docs/Components';
+import { PropsSection } from './docs/Reference';
 import {
   BordersSection,
   ComponentApiSection,
@@ -26,6 +30,7 @@ import {
   PaletteSection,
   ShadowsSection,
   ThemeSection,
+  ThemeInCodeSection,
   RuntimeThemesSection,
 } from './docs/Customization';
 
@@ -40,8 +45,11 @@ const SECTIONS: Record<string, () => ReactNode> = {
   data: DataSection,
   feedback: FeedbackSection,
   layout: LayoutSection,
+  page: PageSection,
   overlay: OverlaySection,
   motion: MotionSection,
+  chat: ChatSection,
+  templates: TemplatesSection,
   'web-only': WebOnlySection,
 
   theme: ThemeSection,
@@ -52,6 +60,9 @@ const SECTIONS: Record<string, () => ReactNode> = {
   borders: BordersSection,
   shadows: ShadowsSection,
   'component-api': ComponentApiSection,
+  'theme-in-code': ThemeInCodeSection,
+
+  props: PropsSection,
 };
 
 export function Docs({

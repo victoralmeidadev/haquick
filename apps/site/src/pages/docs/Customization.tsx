@@ -279,6 +279,25 @@ const css = \`.\${classes.Button.root}[data-variant='ghost'] { font-weight: 500;
             é código web, e o typecheck avisa se ele for parar no entry point native. Quando o
             mesmo ajuste precisa valer nos dois lados, ele é a camada 2.
           </Alert>
+
+          <Typography variant="body2" intent="neutral">
+            Receitas para os ajustes pontuais mais comuns, sem envolver nada num Stack extra:
+          </Typography>
+
+          <CodeBlock>{`// margem pontual fora de um stack
+<Button style={{ marginTop: 24 }}>Continuar</Button>
+
+// dividir a linha: fill encolhe e cresce, fullWidth ocupa a coluna
+<XStack gap={2}>
+  <YStack fill><Button fullWidth>Editar</Button></YStack>
+  <YStack fill><Button fullWidth>Exportar</Button></YStack>
+</XStack>
+
+// tamanho fora da escala tipográfica
+<Typography variant="h1" style={{ fontSize: 64, lineHeight: 72 }}>3 × 1</Typography>
+
+// altura mínima
+<Card style={{ minHeight: 160 }}>…</Card>`}</CodeBlock>
         </YStack>
       </YStack>
     </Section>
@@ -502,6 +521,65 @@ export function ShadowsSection() {
     dark: { surfaces: { shadowColor: '#8AB4FF' } },   // no escuro a sombra é clara
   },
 });`}</CodeBlock>
+      </YStack>
+    </Section>
+  );
+}
+
+
+export function ThemeInCodeSection() {
+  return (
+    <Section
+      title="Cores no código"
+      subtitle="Para quando um valor do tema precisa ir para algo que não é componente da biblioteca: um ícone, um gráfico, a status bar."
+    >
+      <YStack gap={4}>
+        <Typography variant="body2" intent="neutral">
+          useTheme devolve o tema resolvido do scheme em vigor: as superfícies (background,
+          color, borderColor, overlay…) e, para cada intenção, a cor e os slots derivados —
+          primary, primaryHover, primaryPress, primarySoft, primarySoftText, primaryContrastText
+          e assim por diante. Tudo tipado: theme.warning compila, theme.warnign não.
+        </Typography>
+
+        <CodeBlock>{`import { themeColor, useTheme } from 'haquick/native';
+
+function Status({ intent }: { intent: 'success' | 'error' }) {
+  const theme = useTheme();
+  return (
+    <>
+      <Ionicons name="alert-circle" color={theme.warning} />
+      {/* chave montada em runtime, ainda checada pelo tipo */}
+      <Ionicons name="ellipse" color={themeColor(theme, \`\${intent}SoftText\`)} />
+    </>
+  );
+}`}</CodeBlock>
+
+        <Typography variant="body2" intent="neutral">
+          useThemeControl lê e troca os dois eixos: o tema nomeado e o claro/escuro. Exige um
+          ThemeProvider acima.
+        </Typography>
+
+        <CodeBlock>{`const { resolvedMode, toggle, theme, themes, setTheme } = useThemeControl();`}</CodeBlock>
+
+        <Typography variant="body2" intent="neutral">
+          Uma intenção nova (além de primary, secondary, success, warning, error, info e
+          neutral) é declarada uma vez por augmentation. Depois disso ela vale em toda prop
+          intent, em createTheme e nas chaves de useTheme.
+        </Typography>
+
+        <CodeBlock>{`// haquick.d.ts no app
+import 'haquick/tokens';
+
+declare module 'haquick/tokens' {
+  interface CustomIntents {
+    teamA: true;
+  }
+}
+
+const theme = createTheme({ colors: { teamA: '#E11D48' } });
+
+<Button intent="teamA">Time A</Button>
+useTheme().teamAHover;`}</CodeBlock>
       </YStack>
     </Section>
   );

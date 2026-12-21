@@ -316,6 +316,12 @@ body {
   border-radius: var(--haquick-radiusXs);
 }
 
+.props-type {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-word;
+}
+
 /* ---- amostras ---- */
 .swatches {
   display: flex;
