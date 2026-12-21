@@ -13,6 +13,7 @@ export {
   useThemeMode,
 } from './theme';
 export type { Theme } from './theme';
+export type { NativeStyleProps, NativeTextStyleProps } from './props';
 
 export {
   Avatar,
@@ -57,7 +58,7 @@ export type { ButtonProps, CheckboxProps, DialogProps } from '../core/types';
 export type { ScreenProps, StackProps } from '../core/layout';
 export type * from '../core/components';
 export type * from '../core/chat';
-export type { InputProps } from '../core/form';
+export type { InputHandle, InputProps } from '../core/form';
 export type {
   ResolvedThemeMode,
   ThemeControl,
@@ -84,4 +85,5 @@ export type {
   ListTemplateProps,
 } from '../core/templates';
 export { createTheme, defaultThemeConfig } from '../tokens/config';
-export type { ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentOverrides, ThemeConfig, ThemeConfigInput } from '../tokens/config';
+export type { ComponentStyle, ThemeColor } from '../core/componentStyle';

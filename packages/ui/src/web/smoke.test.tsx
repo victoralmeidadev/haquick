@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
-import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createRef, type ReactElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as web from './index';
 
 // Fumaça: monta cada componente exportado uma vez.
@@ -155,6 +155,66 @@ describe('o essencial chega ao DOM', () => {
     expect(button.getAttribute('data-intent')).toBe('success');
   });
 
+  it('Button com fullWidth marca data-full', () => {
+    render(<web.Button fullWidth>continuar</web.Button>);
+    expect(screen.getByRole('button').getAttribute('data-full')).toBe('true');
+  });
+
+  it('Button põe os ícones em cada lado e o spinner no lugar do startIcon', () => {
+    const { unmount } = render(
+      <web.Button startIcon={<i>a</i>} endIcon={<i>b</i>}>
+        salvar
+      </web.Button>
+    );
+    const sides = [...document.querySelectorAll('.haquick-btn-icon')].map((el) =>
+      el.getAttribute('data-side')
+    );
+    expect(sides).toEqual(['start', 'end']);
+    unmount();
+
+    render(
+      <web.Button loading startIcon={<i>a</i>}>
+        salvar
+      </web.Button>
+    );
+    const start = document.querySelector('.haquick-btn-icon[data-side="start"]');
+    expect(start?.querySelector('.haquick-spin')).toBeTruthy();
+    expect(start?.querySelector('i')).toBeNull();
+  });
+
+  it('Label com htmlFor aponta para o Input com id', () => {
+    render(
+      <>
+        <web.Label htmlFor="email">E-mail</web.Label>
+        <web.Input id="email" />
+      </>
+    );
+    expect(screen.getByLabelText('E-mail').tagName).toBe('INPUT');
+  });
+
+  it('Chip com onPress responde ao teclado', () => {
+    let count = 0;
+    render(<web.Chip onPress={() => count++}>tag</web.Chip>);
+    const chip = screen.getByRole('button', { name: 'tag' });
+    expect(chip.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(chip, { key: 'Enter' });
+    fireEvent.keyDown(chip, { key: ' ' });
+    expect(count).toBe(2);
+  });
+
+  it('Chip: remover não dispara o onPress', () => {
+    let pressed = 0;
+    let removed = 0;
+    render(
+      <web.Chip onPress={() => pressed++} onRemove={() => removed++}>
+        tag
+      </web.Chip>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
+    expect(removed).toBe(1);
+    expect(pressed).toBe(0);
+  });
+
   it('Typography vira a tag semântica da variante', () => {
     render(<web.Typography variant="h2">título</web.Typography>);
     expect(screen.getByRole('heading', { level: 2 })).toBeTruthy();
@@ -181,5 +241,51 @@ describe('cobertura', () => {
       .sort();
     const semCaso = exportados.filter((name) => !(name in CASES));
     expect(semCaso, `sem caso de fumaça: ${semCaso.join(', ')}`).toEqual([]);
+  });
+});
+
+describe('Card clicável', () => {
+  it('vira botão acessível e responde a clique e teclado', () => {
+    const onPress = vi.fn();
+    render(<web.Card onPress={onPress}>abrir</web.Card>);
+    const card = screen.getByRole('button', { name: 'abrir' });
+    fireEvent.click(card);
+    fireEvent.keyDown(card, { key: 'Enter' });
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
+  it('desabilitado não dispara nem entra no tab', () => {
+    const onPress = vi.fn();
+    render(<web.Card onPress={onPress} disabled>abrir</web.Card>);
+    const card = screen.getByRole('button', { name: 'abrir' });
+    fireEvent.click(card);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(card.getAttribute('tabindex')).toBeNull();
+  });
+});
+
+describe('Input de formulário', () => {
+  it('repassa maxLength e enterKeyHint e envia no Enter', () => {
+    const onSubmit = vi.fn();
+    render(<web.Input label="camisa" maxLength={2} returnKeyType="next" onSubmitEditing={onSubmit} />);
+    const input = screen.getByLabelText('camisa');
+    expect(input.getAttribute('maxlength')).toBe('2');
+    expect(input.getAttribute('enterkeyhint')).toBe('next');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('expõe focus pela ref', () => {
+    const ref = createRef<web.InputHandle>();
+    render(<web.Input ref={ref} label="nome" />);
+    ref.current?.focus();
+    expect(document.activeElement).toBe(screen.getByLabelText('nome'));
+  });
+
+  it('multiline quebra linha no Enter por padrão', () => {
+    const onSubmit = vi.fn();
+    render(<web.Input multiline label="obs" onSubmitEditing={onSubmit} />);
+    fireEvent.keyDown(screen.getByLabelText('obs'), { key: 'Enter' });
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });

@@ -18,9 +18,14 @@ export type CardProps = SurfaceProps & {
   children?: ReactNode;
   /** Elevação de 0 a 5. */
   raised?: 0 | 1 | 2 | 3 | 4 | 5;
+  /** Torna o card inteiro clicável, com feedback de toque e papel de botão. */
+  onPress?: () => void;
+  disabled?: boolean;
 };
 
-export type BadgeProps = { children?: ReactNode; intent?: ColorIntent };
+export type BadgeProps = { children?: ReactNode; intent?: ColorIntent; size?: 'sm' | 'md' };
+
+export type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 export type ChipProps = {
   children?: ReactNode;
@@ -38,7 +43,7 @@ export type AvatarProps = {
   initials?: string;
   label?: string;
   intent?: ColorIntent;
-  size?: Size;
+  size?: AvatarSize;
 };
 
 export type IconButtonProps = {
@@ -63,7 +68,13 @@ export type LinkProps = {
   onPress?: () => void;
 };
 
-export type LabelProps = { children?: ReactNode; required?: boolean; size?: Size };
+export type LabelProps = {
+  children?: ReactNode;
+  required?: boolean;
+  size?: Size;
+  /** Id do campo que o rótulo descreve. Na web vira `for`; no native não tem efeito. */
+  htmlFor?: string;
+};
 export type HelperTextProps = { children?: ReactNode; error?: boolean };
 
 export type SwitchProps = {

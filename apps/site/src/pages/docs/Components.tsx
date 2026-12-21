@@ -40,8 +40,14 @@ import {
   Typography,
   XStack,
   YStack,
+  EmptyState,
+  StatCard,
+  PageHeader,
+  Message,
+  ToolCall,
 } from 'haquick/web';
 import { useState } from 'react';
+import { SPACING } from 'haquick/tokens';
 import type { ColumnDef } from 'haquick/web';
 import { CodeBlock } from '../../components/CodeBlock';
 import { Section } from '../../components/Section';
@@ -87,12 +93,17 @@ export function ActionSection() {
         <Demo
           id="button"
           name="Button"
-          description="variant solid/soft/outline/ghost × intent × size, mais loading, startIcon/endIcon e fullWidth."
+          description="variant solid/soft/outline/ghost × intent × size, mais loading, startIcon/endIcon e fullWidth. Com loading o spinner entra no lugar do startIcon e o botão fica desabilitado."
           code={`<Button intent="primary">Confirmar</Button>
 <Button variant="soft" intent="success">Aprovar</Button>
 <Button variant="outline" intent="error">Excluir</Button>
 <Button variant="ghost" intent="neutral">Cancelar</Button>
-<Button loading>Salvando</Button>`}
+<Button loading>Salvando</Button>
+
+<Button startIcon="+">Novo</Button>
+<Button variant="outline" intent="neutral" endIcon="→">Próximo</Button>
+
+<Button fullWidth>Entrar</Button>`}
         >
           <Button intent="primary">Confirmar</Button>
           <Button variant="soft" intent="success">
@@ -105,14 +116,36 @@ export function ActionSection() {
             Cancelar
           </Button>
           <Button loading>Salvando</Button>
+          <Button startIcon="+">Novo</Button>
+          <Button variant="outline" intent="neutral" endIcon="→">
+            Próximo
+          </Button>
+          <YStack width="100%" gap={2}>
+            <Button fullWidth>Entrar</Button>
+            <Button fullWidth variant="outline" intent="neutral" startIcon="↓">
+              Baixar relatório
+            </Button>
+          </YStack>
         </Demo>
 
         <Demo
           id="icon-button"
           name="IconButton"
-          description="Botão só de ícone. label é obrigatório: é o texto que o leitor de tela anuncia."
-          code={`<IconButton label="Editar" variant="outline" intent="primary">✎</IconButton>
-<IconButton label="Excluir" variant="solid" intent="error">✕</IconButton>`}
+          description="Botão só de ícone. label é obrigatório: é o texto que o leitor de tela anuncia. children aceita qualquer elemento: um caractere serve para protótipo, mas o normal é um ícone da sua biblioteca, com a cor e o tamanho que você passar."
+          code={`// native, com @expo/vector-icons
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+<IconButton label="Editar" variant="outline" intent="primary">
+  <Ionicons name="pencil" size={18} color={themeColor(theme, 'primary')} />
+</IconButton>
+
+// web, com qualquer SVG (lucide-react, por exemplo)
+<IconButton label="Excluir" variant="solid" intent="error">
+  <Trash2 size={18} />
+</IconButton>
+
+// protótipo
+<IconButton label="Fechar">✕</IconButton>`}
         >
           <IconButton label="Fechar">✕</IconButton>
           <IconButton label="Editar" variant="outline" intent="primary">
@@ -162,14 +195,16 @@ export function FormSection() {
         <Demo
           id="label"
           name="Label + HelperText"
-          description="Os dois átomos que completam um campo: rótulo com required e mensagem de ajuda ou de erro."
-          code={`<Label required>E-mail</Label>
-<Input placeholder="voce@empresa.com" error />
+          description="Os dois átomos que completam um campo: rótulo com required e mensagem de ajuda ou de erro. htmlFor e id associam rótulo e campo na web; no native o par é aceito e ignorado."
+          code={`<Label htmlFor="email" required>E-mail</Label>
+<Input id="email" placeholder="voce@empresa.com" error />
 <HelperText error>Informe um e-mail válido.</HelperText>`}
         >
           <YStack width={260} gap={1}>
-            <Label required>E-mail</Label>
-            <Input placeholder="voce@empresa.com" error />
+            <Label htmlFor="docs-email" required>
+              E-mail
+            </Label>
+            <Input id="docs-email" placeholder="voce@empresa.com" error />
             <HelperText error>Informe um e-mail válido.</HelperText>
           </YStack>
         </Demo>
@@ -209,12 +244,16 @@ export function DataSection() {
         <Demo
           id="badge-chip"
           name="Badge e Chip"
-          description="Badge é status estático. Chip é a versão interativa: clicável (onPress) e removível (onRemove)."
+          description="Badge é status estático, em size sm ou md. Chip é a versão interativa: clicável (onPress) e removível (onRemove)."
           code={`<Badge intent="success">Ativo</Badge>
+<Badge size="sm" intent="warning">3</Badge>
 <Chip intent="primary" onRemove={() => {}}>tag</Chip>`}
         >
           <Badge intent="success">Ativo</Badge>
           <Badge intent="warning">Pendente</Badge>
+          <Badge size="sm" intent="error">
+            3
+          </Badge>
           <Chip intent="primary" onRemove={() => {}}>
             haquick
           </Chip>
@@ -226,13 +265,16 @@ export function DataSection() {
         <Demo
           id="avatar"
           name="Avatar"
-          description="Imagem via src ou iniciais. Na web renderiza uma tag img; no native, o Image do React Native."
-          code={`<Avatar initials="AS" />
-<Avatar size="lg" initials="CN" intent="success" />`}
+          description="Imagem via src ou iniciais, em cinco tamanhos: xs (20px), sm (28), md (40), lg (56) e xl (72). Na web renderiza uma tag img; no native, o Image do React Native."
+          code={`<Avatar size="xs" initials="AS" />
+<Avatar initials="AS" />
+<Avatar size="xl" initials="CN" intent="success" />`}
         >
+          <Avatar size="xs" initials="AS" />
           <Avatar size="sm" initials="AS" />
           <Avatar initials="BC" intent="secondary" />
           <Avatar size="lg" initials="CN" intent="success" />
+          <Avatar size="xl" initials="DE" intent="info" />
         </Demo>
 
         <Demo
@@ -341,9 +383,9 @@ export function LayoutSection() {
         <Demo
           id="stacks"
           name="XStack e YStack"
-          description="Atalhos de flexbox com align, justify, wrap e fill. gap e padding são passos da escala de espaçamento, não pixels — a escala é ancorada em 4px."
+          description="Atalhos de flexbox com align, justify, wrap e fill. gap e padding são passos da escala de espaçamento, não pixels (veja a tabela abaixo). fill cresce para ocupar o espaço livre e, no native, também encolhe: dois Button fullWidth em YStack fill dividem a linha."
           code={`<XStack gap={3} align="center" justify="between">
-  <Typography>Título</Typography>
+  <Typography variant="subtitle2">Título</Typography>
   <Button size="sm">Ação</Button>
 </XStack>`}
         >
@@ -354,6 +396,37 @@ export function LayoutSection() {
             </XStack>
           </YStack>
         </Demo>
+
+        <section id="spacing">
+          <YStack gap={2}>
+            <Typography variant="h6">Escala de espaçamento</Typography>
+            <Typography variant="body2" intent="neutral">
+              Passos de gap e padding, em px. Atenção ao começo: o passo 1 é 2px (espaço
+              mínimo, entre linhas de um mesmo bloco) e o 2 já é 8px. Daí em diante a escala anda
+              de 4 em 4 até 16 e depois de 8 em 8.
+            </Typography>
+            <Card raised={1}>
+              <table className="api-table">
+                <thead>
+                  <tr>
+                    <th>passo</th>
+                    <th>px</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Object.entries(SPACING).map(([step, px]) => (
+                    <tr key={step}>
+                      <td>
+                        <code>{step}</code>
+                      </td>
+                      <td>{px}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          </YStack>
+        </section>
 
         <Demo
           id="divider-spacer"
@@ -379,14 +452,21 @@ export function LayoutSection() {
         <Demo
           id="card"
           name="Card"
-          description="Superfície base. A prop raised aceita uma elevação de 0 a 5 da escala de sombras."
-          code={`<Card raised={2} gap={3}>...</Card>`}
+          description="Superfície base. A prop raised aceita uma elevação de 0 a 5 da escala de sombras. Com onPress o card inteiro vira botão: feedback de toque do tema, papel de botão e, na web, foco e Enter/espaço."
+          code={`<Card raised={2} gap={3}>...</Card>
+
+<Card raised={1} onPress={() => abrir(partida)}>
+  <Typography variant="subtitle2">Partida de sábado</Typography>
+</Card>`}
         >
           {([0, 2, 4] as const).map((n) => (
             <Card key={n} raised={n} width={110}>
               <Typography variant="caption">raised={n}</Typography>
             </Card>
           ))}
+          <Card raised={1} width={160} onPress={() => {}}>
+            <Typography variant="caption">clicável</Typography>
+          </Card>
         </Demo>
 
         <Demo
@@ -693,9 +773,9 @@ export function MotionSection() {
         <Demo
           id="accordion"
           name="Accordion"
-          description="Construído sobre o Collapse. Use AccordionSingle quando só um item pode ficar aberto por vez."
+          description="Construído sobre o Collapse. Cada item é independente: para permitir só um aberto por vez, controle open e onOpenChange no app."
           code={`<Accordion>
-  <AccordionItem first title="Primeira" defaultOpen>
+  <AccordionItem title="Primeira" defaultOpen>
     Conteúdo.
   </AccordionItem>
   <AccordionItem title="Segunda">Conteúdo.</AccordionItem>
@@ -703,7 +783,7 @@ export function MotionSection() {
         >
           <YStack width={360}>
             <Accordion>
-              <AccordionItem first title="O que é universal?" defaultOpen>
+              <AccordionItem title="O que é universal?" defaultOpen>
                 As props. Muda só de qual entry point você importa.
               </AccordionItem>
               <AccordionItem title="Preciso configurar alguma coisa?">
@@ -712,6 +792,194 @@ export function MotionSection() {
             </Accordion>
           </YStack>
         </Demo>
+      </YStack>
+    </Section>
+  );
+}
+
+
+export function PageSection() {
+  return (
+    <Section
+      title="Página"
+      subtitle="Peças de tela: o contêiner, o cabeçalho e os estados de uma página."
+    >
+      <YStack gap={6}>
+        <Demo
+          id="screen"
+          name="Screen"
+          description="Raiz de uma tela. Aplica o fundo do tema, o padding padrão (16px) e maxWidth centralizado. No native rola por padrão (scroll={false} para telas com lista própria); na web quem rola é o documento."
+          code={`<Screen maxWidth={720}>
+  <YStack gap={4}>...</YStack>
+</Screen>
+
+<Screen scroll={false} padded={false}>
+  <FlatList ... />
+</Screen>`}
+        >
+          <Typography variant="body2" intent="neutral">
+            Veja o código abaixo: Screen ocupa a tela inteira e não cabe numa demonstração.
+          </Typography>
+        </Demo>
+
+        <Demo
+          id="page-header"
+          name="PageHeader"
+          description="Título h4 com subtítulo, botão de voltar (onBack), um slot leading e ações à direita. divided põe uma linha embaixo."
+          code={`<PageHeader
+  title="Partidas"
+  subtitle="12 nesta temporada"
+  onBack={() => navigation.goBack()}
+  actions={<Button size="sm">Nova</Button>}
+  divided
+/>`}
+        >
+          <YStack width="100%">
+            <PageHeader
+              title="Partidas"
+              subtitle="12 nesta temporada"
+              onBack={() => {}}
+              actions={<Button size="sm">Nova</Button>}
+              divided
+            />
+          </YStack>
+        </Demo>
+
+        <Demo
+          id="empty-state"
+          name="EmptyState"
+          description="Estado vazio centralizado: ícone (texto ou elemento), título, descrição e uma ação."
+          code={`<EmptyState
+  icon="⚽"
+  title="Nenhuma partida ainda"
+  description="Crie a primeira para começar a registrar o placar."
+  action={<Button>Criar partida</Button>}
+/>`}
+        >
+          <YStack width="100%">
+            <EmptyState
+              icon="⚽"
+              title="Nenhuma partida ainda"
+              description="Crie a primeira para começar a registrar o placar."
+              action={<Button>Criar partida</Button>}
+            />
+          </YStack>
+        </Demo>
+
+        <Demo
+          id="stat-card"
+          name="StatCard"
+          description="Número em destaque com rótulo, dica e um slot trailing. Pensado para ir numa XStack wrap: cada um tem base de 180px e cresce."
+          code={`<XStack gap={3} wrap>
+  <StatCard label="Gols" value={42} hint="+6 no mês" intent="success" />
+  <StatCard label="Partidas" value={12} />
+</XStack>`}
+        >
+          <XStack gap={3} wrap width="100%">
+            <StatCard label="Gols" value={42} hint="+6 no mês" intent="success" />
+            <StatCard label="Partidas" value={12} />
+          </XStack>
+        </Demo>
+      </YStack>
+    </Section>
+  );
+}
+
+export function ChatSection() {
+  return (
+    <Section
+      title="Chat"
+      subtitle="Peças de uma interface de conversa: mensagem, chamada de ferramenta e o campo de envio."
+    >
+      <YStack gap={6}>
+        <Demo
+          id="message"
+          name="Message e MessageList"
+          description="role define o lado e o estilo: user, assistant ou system. streaming mostra o cursor; status sinaliza envio e erro. MessageList empilha as mensagens e mostra empty quando isEmpty."
+          code={`<MessageList>
+  <Message role="user">Qual o placar de ontem?</Message>
+  <Message role="assistant" author="Assistente">3 a 1 para o time A.</Message>
+</MessageList>`}
+        >
+          <YStack width="100%" gap={2}>
+            <Message role="user">Qual o placar de ontem?</Message>
+            <Message role="assistant" author="Assistente">
+              3 a 1 para o time A.
+            </Message>
+          </YStack>
+        </Demo>
+
+        <Demo
+          id="tool-call"
+          name="ToolCall"
+          description="Bloco recolhível com o nome da ferramenta, o status e, abertos, os argumentos e o resultado."
+          code={`<ToolCall name="buscar_partidas" status="success" args='{"time":"A"}' result="3 partidas" />`}
+        >
+          <YStack width="100%">
+            <ToolCall name="buscar_partidas" status="success" args='{"time":"A"}' result="3 partidas" />
+          </YStack>
+        </Demo>
+
+        <Demo
+          id="composer"
+          name="Composer e Suggestions"
+          description="Campo de envio com botão, busy (troca o envio por parar, com onStop) e slots leading e header. Suggestions mostra atalhos clicáveis."
+          code={`const [text, setText] = useState('');
+
+<Suggestions items={['Placar de hoje', 'Artilheiros']} onSelect={setText} />
+<Composer value={text} onChangeText={setText} onSend={enviar} placeholder="Pergunte algo" />`}
+        >
+          <Typography variant="body2" intent="neutral">
+            O Composer completo aparece no ChatTemplate, na seção Templates.
+          </Typography>
+        </Demo>
+      </YStack>
+    </Section>
+  );
+}
+
+export function TemplatesSection() {
+  return (
+    <Section
+      title="Templates"
+      subtitle="Telas prontas montadas com os próprios componentes. Cada uma recebe conteúdo por props e slots, com a mesma API nas duas plataformas."
+    >
+      <YStack gap={4}>
+        <CodeBlock>{`<ListTemplate
+  title="Jogadores"
+  search={{ placeholder: 'Buscar', value: busca, onChangeText: setBusca }}
+  loading={carregando}
+  empty={jogadores.length === 0}
+  emptyState={<EmptyState title="Nenhum jogador" />}
+>
+  {jogadores.map((j) => <ListItem key={j.id} title={j.nome} />)}
+</ListTemplate>
+
+<DetailTemplate
+  title="Ana Silva"
+  onBack={voltar}
+  sections={[{ title: 'Contato', content: <Typography>ana@empresa.com</Typography> }]}
+  footer={<Button>Editar</Button>}
+/>
+
+<DashboardTemplate
+  title="Temporada"
+  stats={[{ label: 'Gols', value: 42 }, { label: 'Partidas', value: 12 }]}
+>
+  ...
+</DashboardTemplate>
+
+<AuthTemplate title="Entrar" brand="haquick" footer={<Link>Criar conta</Link>}>
+  <Input label="E-mail" inputMode="email" />
+  <Button fullWidth>Entrar</Button>
+</AuthTemplate>
+
+<ChatTemplate title="Assistente" composer={{ value, onChangeText: setValue, onSend }}>
+  <MessageList>...</MessageList>
+</ChatTemplate>`}</CodeBlock>
+        <Typography variant="body2" intent="neutral">
+          As props completas de cada template estão na Referência de props.
+        </Typography>
       </YStack>
     </Section>
   );

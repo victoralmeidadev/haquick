@@ -131,6 +131,42 @@ export const FullWidth: Story = {
     <>
       <Button fullWidth>Continuar</Button>
       <Button fullWidth variant="outline" intent="neutral">Cancelar</Button>
+      <Button fullWidth variant="soft" startIcon="↓">Baixar relatório</Button>
+    </>
+  ),
+};
+
+export const WithIcons: Story = {
+  decorators: [
+    (Story) => (
+      <XStack gap={2} wrap align="center">
+        <Story />
+      </XStack>
+    ),
+  ],
+  render: () => (
+    <>
+      <Button startIcon="+">Novo</Button>
+      <Button variant="outline" intent="neutral" endIcon="→">Próximo</Button>
+      <Button variant="soft" intent="success" startIcon="✓" endIcon="↗">Publicar</Button>
+      <Button loading startIcon="+">Salvando</Button>
+    </>
+  ),
+};
+
+export const Customized: Story = {
+  decorators: [
+    (Story) => (
+      <XStack gap={2} wrap align="center">
+        <style>{`.pill.haquick-btn { border-radius: 999px; letter-spacing: 0.5px; }`}</style>
+        <Story />
+      </XStack>
+    ),
+  ],
+  render: () => (
+    <>
+      <Button className="pill">className</Button>
+      <Button style={{ borderRadius: 0, textTransform: 'uppercase' }}>style</Button>
     </>
   ),
 };

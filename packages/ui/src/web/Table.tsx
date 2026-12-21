@@ -1,11 +1,12 @@
 import { flexRender } from '@tanstack/react-table';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { useDataTable, sortLabel, type DataTableProps } from './useDataTable';
 import { Input } from './controls';
 import { Typography } from './primitives';
 import './components.css';
 
-export function DataTable<T>(props: DataTableProps<T>) {
+export function DataTable<T>({ className, style, ...props }: DataTableProps<T> & WebStyleProps) {
   applyTheme();
 
   const {
@@ -25,7 +26,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
   const columnCount = table.getAllLeafColumns().length + (selectable ? 1 : 0);
 
   return (
-    <div className="haquick-table-wrap" data-size={size}>
+    <div className={cx('haquick-table-wrap', className)} data-size={size} style={style}>
       {filterable ? (
         <div className="haquick-table-toolbar">
           <Input value={filter} onChangeText={setFilter} placeholder={filterPlaceholder} label="Buscar na tabela" />

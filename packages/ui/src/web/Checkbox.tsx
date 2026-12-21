@@ -1,5 +1,6 @@
 import * as RadixCheckbox from '@radix-ui/react-checkbox';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { CHECKBOX_LABEL_FONT } from '../core/scales';
 import type { CheckboxProps } from '../core/types';
 import './components.css';
@@ -13,13 +14,19 @@ export function Checkbox({
   intent = 'primary',
   size = 'md',
   label,
-}: CheckboxProps) {
+  className,
+  style,
+}: CheckboxProps & WebStyleProps) {
   applyTheme();
 
   const value = indeterminate ? 'indeterminate' : checked;
 
   return (
-    <label className="haquick-cb-row" data-disabled={disabled ? 'true' : undefined}>
+    <label
+      className={cx('haquick-cb-row', className)}
+      data-disabled={disabled ? 'true' : undefined}
+      style={style}
+    >
       <RadixCheckbox.Root
         className="haquick-cb"
         data-intent={intent}

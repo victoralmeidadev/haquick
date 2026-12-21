@@ -1,0 +1,1780 @@
+{
+  "AccordionItem": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "first",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Alert": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "variant",
+      "type": "'outline' | 'soft' | 'solid'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "AuthTemplate": [
+    {
+      "name": "brand",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Nome do produto, acima do título."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Os campos e o botão de envio."
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Linha abaixo do card — \"Criar conta\", \"Esqueci a senha\"."
+    },
+    {
+      "name": "secondary",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Ações dentro do card, abaixo dos campos (ex: login social)."
+    }
+  ],
+  "Avatar": [
+    {
+      "name": "src",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "initials",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "AvatarSize",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Badge": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "BottomSheet": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "snapPoints",
+      "type": "SnapPoint[]",
+      "required": false,
+      "doc": "Alturas de parada, da menor para a maior. No native o usuário arrasta entre elas. Na web não há gesto: a primeira parada vira a altura da folha e as demais são ignoradas."
+    },
+    {
+      "name": "hideHandle",
+      "type": "boolean",
+      "required": false,
+      "doc": "Esconde a alça de arraste (só tem efeito no native)."
+    },
+    {
+      "name": "dismissible",
+      "type": "boolean",
+      "required": false,
+      "doc": "Fecha ao tocar fora ou arrastar para baixo."
+    },
+    {
+      "name": "scrollable",
+      "type": "boolean",
+      "required": false,
+      "doc": "Corpo rolável, para listas maiores que a folha. No native usa o scroll do Gorhom, que convive com o gesto de arrastar; um ScrollView comum do React Native brigaria com ele. Na web o corpo já rola sempre."
+    }
+  ],
+  "Button": [
+    {
+      "name": "children",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "variant",
+      "type": "SurfaceVariant",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "Mostra o spinner no lugar de `startIcon` e desabilita o botão."
+    },
+    {
+      "name": "fullWidth",
+      "type": "boolean",
+      "required": false,
+      "doc": "Ocupa toda a largura do container."
+    },
+    {
+      "name": "startIcon",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": "Ícone antes do texto."
+    },
+    {
+      "name": "endIcon",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": "Ícone depois do texto."
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Card": [
+    {
+      "name": "gap",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": "Passo da escala de espaçamento entre os filhos."
+    },
+    {
+      "name": "padding",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "width",
+      "type": "number | `${number}%`",
+      "required": false,
+      "doc": "Aceita px ou porcentagem. O tipo é a INTERSEÇÃO do que as duas plataformas aceitam: a web engoliria qualquer string CSS ('50vw', 'calc(...)'), mas o React Native só entende número ou porcentagem. Tipar pela web deixaria passar valor que quebra no mobile só em runtime."
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "doc": "Cresce para ocupar o espaço livre e, no native, encolhe quando falta (na web encolher já é o padrão). NÃO é `flex: 1` — este último zera o flex-basis e deixa o container ficar menor que o conteúdo, o que já causou dois bugs na versão anterior (ver README do cross-ui-v0)."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "raised",
+      "type": "0 | 1 | 2 | 3 | 4 | 5",
+      "required": false,
+      "doc": "Elevação de 0 a 5."
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": "Torna o card inteiro clicável, com feedback de toque e papel de botão."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "ChatTemplate": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Avatar ou ícone do agente, ao lado do título."
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "A <MessageList> com as mensagens."
+    },
+    {
+      "name": "composer",
+      "type": "ComposerProps",
+      "required": false,
+      "doc": "Props repassadas ao <Composer> do rodapé. Omita para não mostrar."
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Checkbox": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "indeterminate",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Chip": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "variant",
+      "type": "SurfaceVariant",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onRemove",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Collapse": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "speed",
+      "type": "'quick' | 'medium' | 'slow'",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Composer": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onChangeText",
+      "type": "(text: string) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onSend",
+      "type": "(text: string) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "busy",
+      "type": "boolean",
+      "required": false,
+      "doc": "Agente respondendo: enviar vira parar."
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "header",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "DashboardTemplate": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "stats",
+      "type": "DashboardStat[]",
+      "required": false,
+      "doc": "Linha de indicadores no topo. Envolve sozinha em telas estreitas."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "DetailTemplate": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Avatar ou ícone à esquerda do título."
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "sections",
+      "type": "DetailSection[]",
+      "required": false,
+      "doc": "Blocos de conteúdo, separados por divisória."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Ações principais no fim da tela."
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Dialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onOpenChange",
+      "type": "(open: boolean) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "footer",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": "Ações do rodapé."
+    }
+  ],
+  "Divider": [
+    {
+      "name": "orientation",
+      "type": "'horizontal' | 'vertical'",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "EmptyState": [
+    {
+      "name": "title",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "icon",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "action",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Fade": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "visible",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "speed",
+      "type": "'quick' | 'medium' | 'slow'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "unmountOnExit",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "HelperText": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "IconButton": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "doc": "Obrigatório: o botão não tem texto visível."
+    },
+    {
+      "name": "variant",
+      "type": "SurfaceVariant",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "rounded",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Input": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onChangeText",
+      "type": "(text: string) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onFocus",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onBlur",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "placeholder",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "error",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "secure",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "inputMode",
+      "type": "'text' | 'email' | 'numeric' | 'tel' | 'url' | 'search'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "autoFocus",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "multiline",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "required": false,
+      "doc": "Id do campo, para associar a um `<Label htmlFor>`. No native vira `nativeID`."
+    },
+    {
+      "name": "maxLength",
+      "type": "number",
+      "required": false,
+      "doc": "Limite de caracteres."
+    },
+    {
+      "name": "returnKeyType",
+      "type": "'done' | 'go' | 'next' | 'search' | 'send'",
+      "required": false,
+      "doc": "Rótulo da tecla Enter do teclado virtual. Na web vira `enterKeyHint`."
+    },
+    {
+      "name": "onSubmitEditing",
+      "type": "() => void",
+      "required": false,
+      "doc": "Enter pressionado. Na web dispara no Enter de um campo de uma linha."
+    },
+    {
+      "name": "submitBehavior",
+      "type": "'submit' | 'blurAndSubmit' | 'newline'",
+      "required": false,
+      "doc": "O que o Enter faz: enviar e manter o foco, enviar e tirar o foco, ou quebrar linha (só `multiline`). Sem isto vale o padrão da plataforma."
+    }
+  ],
+  "Label": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "htmlFor",
+      "type": "string",
+      "required": false,
+      "doc": "Id do campo que o rótulo descreve. Na web vira `for`; no native não tem efeito."
+    }
+  ],
+  "Link": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "href",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "underline",
+      "type": "'always' | 'hover' | 'none'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "ListItem": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "first",
+      "type": "boolean",
+      "required": false,
+      "doc": "Preenchido pela <List>: some a borda de cima do primeiro item."
+    }
+  ],
+  "ListTemplate": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Ações do cabeçalho — normalmente o botão de criar."
+    },
+    {
+      "name": "search",
+      "type": "InputProps",
+      "required": false,
+      "doc": "Campo de busca acima da lista. Omita para não mostrar."
+    },
+    {
+      "name": "filters",
+      "type": "ReactNode",
+      "required": false,
+      "doc": "Filtros/chips entre a busca e a lista."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "required": false,
+      "doc": "Mostra esqueletos no lugar do conteúdo."
+    },
+    {
+      "name": "empty",
+      "type": "boolean",
+      "required": false,
+      "doc": "Quando `true`, mostra `emptyState` no lugar do conteúdo."
+    },
+    {
+      "name": "emptyState",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Message": [
+    {
+      "name": "role",
+      "type": "MessageRole",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "avatar",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "author",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "timestamp",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "streaming",
+      "type": "boolean",
+      "required": false,
+      "doc": "Resposta ainda chegando: mostra o cursor no fim do texto."
+    },
+    {
+      "name": "status",
+      "type": "MessageStatus",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "MessageList": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "isEmpty",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "PageHeader": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "divided",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Progress": [
+    {
+      "name": "value",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Radio": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onPress",
+      "type": "() => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "RadioGroup": [
+    {
+      "name": "value",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultValue",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: string) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "direction",
+      "type": "'row' | 'column'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Screen": [
+    {
+      "name": "children",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "padded",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "required": false,
+      "doc": "Só afeta o native; na web quem rola é o documento."
+    }
+  ],
+  "Skeleton": [
+    {
+      "name": "variant",
+      "type": "'text' | 'circular' | 'rectangular'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "width",
+      "type": "number | `${number}%`",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Spacer": [
+    {
+      "name": "size",
+      "type": "'xs' | 'sm' | 'md' | 'lg' | 'xl'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Spinner": [
+    {
+      "name": "size",
+      "type": "'sm' | 'lg'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Stack": [
+    {
+      "name": "children",
+      "type": "React.ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "gap",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": "Passo da escala de espaçamento entre os filhos."
+    },
+    {
+      "name": "padding",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "align",
+      "type": "Align",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "justify",
+      "type": "Justify",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "doc": "Cresce para ocupar o espaço livre e, no native, encolhe quando falta (na web encolher já é o padrão). NÃO é `flex: 1` — este último zera o flex-basis e deixa o container ficar menor que o conteúdo, o que já causou dois bugs na versão anterior (ver README do cross-ui-v0)."
+    },
+    {
+      "name": "width",
+      "type": "number | `${number}%`",
+      "required": false,
+      "doc": "Aceita px ou porcentagem. O tipo é a INTERSEÇÃO do que as duas plataformas aceitam: a web engoliria qualquer string CSS ('50vw', 'calc(...)'), mas o React Native só entende número ou porcentagem. Tipar pela web deixaria passar valor que quebra no mobile só em runtime."
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "StatCard": [
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "value",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Suggestions": [
+    {
+      "name": "items",
+      "type": "string[]",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "onSelect",
+      "type": "(item: string) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Surface": [
+    {
+      "name": "gap",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": "Passo da escala de espaçamento entre os filhos."
+    },
+    {
+      "name": "padding",
+      "type": "SpaceStep",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "width",
+      "type": "number | `${number}%`",
+      "required": false,
+      "doc": "Aceita px ou porcentagem. O tipo é a INTERSEÇÃO do que as duas plataformas aceitam: a web engoliria qualquer string CSS ('50vw', 'calc(...)'), mas o React Native só entende número ou porcentagem. Tipar pela web deixaria passar valor que quebra no mobile só em runtime."
+    },
+    {
+      "name": "maxWidth",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "required": false,
+      "doc": "Cresce para ocupar o espaço livre e, no native, encolhe quando falta (na web encolher já é o padrão). NÃO é `flex: 1` — este último zera o flex-basis e deixa o container ficar menor que o conteúdo, o que já causou dois bugs na versão anterior (ver README do cross-ui-v0)."
+    }
+  ],
+  "Switch": [
+    {
+      "name": "checked",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultChecked",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "(checked: boolean) => void",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "TimelineItem": [
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "subtitle",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "variant",
+      "type": "'filled' | 'outlined'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "size",
+      "type": "Size",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "last",
+      "type": "boolean",
+      "required": false,
+      "doc": "Preenchido pela <Timeline>: some o conector do último item."
+    }
+  ],
+  "ToolCall": [
+    {
+      "name": "name",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "status",
+      "type": "ToolCallStatus",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "args",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "result",
+      "type": "string",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Tooltip": [
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "required": true,
+      "doc": ""
+    },
+    {
+      "name": "placement",
+      "type": "'top' | 'bottom' | 'left' | 'right'",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "TypingIndicator": [
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "speed",
+      "type": "number",
+      "required": false,
+      "doc": ""
+    }
+  ],
+  "Typography": [
+    {
+      "name": "variant",
+      "type": "TypographyVariant",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "intent",
+      "type": "ColorIntent",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "align",
+      "type": "'left' | 'center' | 'right'",
+      "required": false,
+      "doc": ""
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "required": false,
+      "doc": "Cor literal, quando não vem de uma intenção (ex: texto sobre foto)."
+    }
+  ]
+}

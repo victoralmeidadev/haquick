@@ -282,6 +282,46 @@ body {
   font-size: 13px;
 }
 
+/* ---- tabela da API de CSS ---- */
+.api-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 20px;
+}
+.api-table th,
+.api-table td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--haquick-borderColor);
+}
+.api-table th {
+  color: var(--haquick-neutral);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.api-table td:first-child {
+  white-space: nowrap;
+  width: 36%;
+}
+.api-table code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--haquick-primarySoftText);
+  background: var(--haquick-primarySoft);
+  padding: 1px 6px;
+  border-radius: var(--haquick-radiusXs);
+}
+
+.props-type {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  word-break: break-word;
+}
+
 /* ---- amostras ---- */
 .swatches {
   display: flex;

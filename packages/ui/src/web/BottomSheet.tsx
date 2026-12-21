@@ -1,5 +1,6 @@
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { DEFAULT_SNAP_POINTS, snapToCSS, type BottomSheetProps } from '../core/sheet';
 import './components.css';
 
@@ -13,7 +14,11 @@ export function BottomSheet({
   footer,
   snapPoints = DEFAULT_SNAP_POINTS,
   dismissible = true,
-}: BottomSheetProps) {
+  // O corpo da web já rola sempre (.haquick-sheet-body); a prop existe pela paridade.
+  scrollable: _scrollable,
+  className,
+  style,
+}: BottomSheetProps & WebStyleProps) {
   applyTheme();
 
   const height = snapToCSS(snapPoints[snapPoints.length - 1] ?? '50%');
@@ -23,8 +28,8 @@ export function BottomSheet({
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="haquick-overlay" />
         <RadixDialog.Content
-          className="haquick-sheet"
-          style={{ height }}
+          className={cx('haquick-sheet', className)}
+          style={{ height, ...style }}
           onPointerDownOutside={dismissible ? undefined : (e) => e.preventDefault()}
           onEscapeKeyDown={dismissible ? undefined : (e) => e.preventDefault()}
         >

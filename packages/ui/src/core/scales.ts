@@ -1,4 +1,6 @@
 import type { Size } from './types';
+import type { ColorIntent } from '../tokens/palette';
+import type { IntentColorKey, IntentSlot } from '../tokens/themes';
 
 export const BUTTON_SIZES: Record<Size, { padY: number; padX: number; font: number; line: number }> =
   {
@@ -21,7 +23,7 @@ export const CHECKBOX_LABEL_FONT: Record<Size, number> = { sm: 13, md: 15, lg: 1
  */
 export const VARIANT_SLOTS: Record<
   Exclude<import('./types').SurfaceVariant, never>,
-  { bg: string | null; fg: string; border: string | null }
+  { bg: IntentSlot | null; fg: IntentSlot; border: IntentSlot | null }
 > = {
   solid: { bg: '', fg: 'ContrastText', border: '' },
   soft: { bg: 'Soft', fg: 'SoftText', border: 'Soft' },
@@ -30,15 +32,22 @@ export const VARIANT_SLOTS: Record<
 };
 
 /** Monta a chave do tema: ('primary', 'Hover') -> 'primaryHover'. */
-export function slot(intent: string, suffix: string | null): string | null {
+export function slot(intent: ColorIntent, suffix: IntentSlot | null): IntentColorKey | null {
   return suffix === null ? null : `${intent}${suffix}`;
 }
 
-export const AVATAR_SIZES: Record<Size, { box: number; font: number }> = {
+export const AVATAR_SIZES: Record<'xs' | Size | 'xl', { box: number; font: number }> = {
+  xs: { box: 20, font: 9 },
   sm: { box: 28, font: 11 },
   md: { box: 40, font: 15 },
   lg: { box: 56, font: 20 },
+  xl: { box: 72, font: 26 },
 };
+
+export const BADGE_SIZES = {
+  sm: { padY: 0, padX: 6, font: 11, line: 14 },
+  md: { padY: 2, padX: 8, font: 12, line: 16 },
+} as const;
 
 export const ICON_BUTTON_SIZES: Record<Size, { box: number; font: number }> = {
   sm: { box: 28, font: 14 },

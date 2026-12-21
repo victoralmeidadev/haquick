@@ -22,6 +22,23 @@ for (const name of ['web/index.js', 'web/index.cjs']) {
   writeFileSync(file, `${DIRECTIVE}\n${current}`);
 }
 
+// O esbuild troca `require` por um `__require` próprio, e o Metro só enxerga o
+// `require` literal. Sem desfazer isso, os peers opcionais da BottomSheet
+// nunca entrariam no bundle do app.
+for (const name of ['native/index.js', 'native/index.cjs']) {
+  const file = mustExist(join(DIST, name));
+  const source = readFileSync(file, 'utf8')
+    .replace(/^var __require = [\s\S]*?^\}\);\n/m, '')
+    .replace(/\b__require\(/g, 'require(');
+  const block = source.match(/try \{[^}]*require\("@gorhom\/bottom-sheet"\)[^}]*\}/)?.[0] ?? '';
+  const uses = source.match(/(require\(|from )['"](@gorhom\/bottom-sheet|react-native-gesture-handler)['"]/g) ?? [];
+  if (source.includes('__require') || !block.includes('gesture-handler') || uses.length !== 2) {
+    console.error(`finish-build: ${name} deveria carregar os peers da BottomSheet só sob demanda.`);
+    process.exit(1);
+  }
+  writeFileSync(file, source);
+}
+
 const CSS = mustExist(join(DIST, 'web', 'index.css'));
 const { generateThemeCSS } = await import(pathToFileURL(mustExist(join(DIST, 'tokens', 'index.js'))).href);
 

@@ -1,4 +1,17 @@
-import { Alert, Button, Card, Chip, Typography, XStack, YStack, useThemeControl } from 'haquick/web';
+import { useState } from 'react';
+import {
+  Alert,
+  Button,
+  Card,
+  Chip,
+  Typography,
+  XStack,
+  YStack,
+  cssApi,
+  useThemeControl,
+  type CssApiComponent,
+  type CssApiEntry,
+} from 'haquick/web';
 import { CodeBlock } from '../../components/CodeBlock';
 import { Section } from '../../components/Section';
 
@@ -24,7 +37,7 @@ export function ThemeSection() {
   return (
     <Section
       title="Tema"
-      subtitle="createTheme recebe um objeto com cinco eixos: cores, paleta, schemes, geometria e sombras. Todos são opcionais."
+      subtitle="createTheme recebe um objeto com seis eixos: cores, paleta, schemes, geometria, sombras e components. Todos são opcionais."
     >
       <CodeBlock>{`import { createTheme, ThemeProvider } from 'haquick/web';
 
@@ -48,6 +61,9 @@ const theme = createTheme({
   },
   shape: { borderRadius: 2 },
   shadows: { intensity: 0 },           // 0 desliga todas as sombras
+  components: {                        // estilo por componente e parte
+    Button: { root: { borderRadius: 999 } },
+  },
 });
 
 export function App() {
@@ -69,11 +85,221 @@ export function App() {
         claro/escuro está sempre em schemes.
       </Typography>
 
-      <Alert intent="warning" variant="soft" title="Limitação no React Native">
-        Cores e superfícies valem nas duas plataformas. Raios e sombras só têm efeito na web: no
-        React Native esses valores são lidos do módulo, dentro de StyleSheet.create, antes de o
-        Context existir.
-      </Alert>
+      <Typography variant="body2" intent="neutral">
+        Os seis eixos valem nas duas plataformas: na web viram custom properties e CSS gerado, no
+        React Native os componentes leem cores, geometria, sombras e overrides do provider.
+      </Typography>
+    </Section>
+  );
+}
+
+const COMPONENT_NAMES = Object.keys(cssApi) as CssApiComponent[];
+
+function CssApiTable({ name }: { name: CssApiComponent }) {
+  const entry: CssApiEntry = cssApi[name];
+  const states = Object.entries(entry.states ?? {});
+  const nativeParts: readonly string[] | false = entry.native ?? [];
+
+  return (
+    <Card raised={1} gap={3}>
+      <XStack gap={2} align="center" wrap>
+        <Typography variant="subtitle1">{name}</Typography>
+        {nativeParts === false ? (
+          <Chip size="sm" intent="neutral" variant="soft">
+            só web
+          </Chip>
+        ) : null}
+      </XStack>
+
+      <table className="api-table">
+        <thead>
+          <tr>
+            <th>Parte</th>
+            <th>Classe (web)</th>
+            <th>Native</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(entry.parts).map(([part, className]) => (
+            <tr key={part}>
+              <td>{part}</td>
+              <td>
+                <code>.{className}</code>
+              </td>
+              <td>{nativeParts !== false && (part === 'root' || nativeParts.includes(part)) ? '✓' : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {states.length > 0 ? (
+        <table className="api-table">
+          <thead>
+            <tr>
+              <th>Seletor (web)</th>
+              <th>Quando</th>
+            </tr>
+          </thead>
+          <tbody>
+            {states.map(([selector, text]) => (
+              <tr key={selector}>
+                <td>
+                  <code>{selector}</code>
+                </td>
+                <td>{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+    </Card>
+  );
+}
+
+export function ComponentApiSection() {
+  const [selected, setSelected] = useState<CssApiComponent>('Button');
+
+  return (
+    <Section
+      title="Por componente"
+      subtitle="Quatro camadas, da mais ampla para a mais pontual. Cada componente tem partes com nome — root é sempre a raiz — e é por esse nome que as camadas 2 e 3 o alcançam."
+    >
+      <YStack gap={6}>
+        <YStack gap={3}>
+          <Typography variant="h6">1. Tema: cores, geometria e sombras</Typography>
+          <Typography variant="body2" intent="neutral">
+            createTheme muda todos os componentes de uma vez, nas duas plataformas — veja as
+            seções acima. É a camada certa para tudo o que é decisão de sistema.
+          </Typography>
+        </YStack>
+
+        <YStack gap={3}>
+          <Typography variant="h6">2. Tema: um tipo de componente (web e native)</Typography>
+          <Typography variant="body2" intent="neutral">
+            components, no createTheme, recebe estilo por componente e por parte. Na web vira
+            CSS gerado sobre a classe da parte, emitido depois do da biblioteca; no React
+            Native cada componente lê a sua parte do provider. O mesmo objeto vale nos dois.
+          </Typography>
+
+          <CodeBlock>{`const theme = createTheme({
+  components: {
+    Button: {
+      root: { borderRadius: 999, paddingHorizontal: 20 },
+      label: { fontWeight: '500', letterSpacing: 0.3 },
+    },
+    Card: { root: { borderRadius: 4 } },
+    Alert: { root: { backgroundColor: '$primarySoft', borderColor: '$primary' } },
+  },
+});`}</CodeBlock>
+
+          <Typography variant="body2" intent="neutral">
+            O estilo é o subconjunto que web e React Native leem igual: cores, borda, raio,
+            espaçamento, dimensões, flex e tipografia. Números são px. Uma cor prefixada com $ é
+            um slot do tema ($primarySoft, $borderColor…): na web vira var(--haquick-…), no
+            native é resolvida no scheme em vigor — assim o override segue o claro/escuro sem ser
+            declarado duas vezes.
+          </Typography>
+
+          <Alert intent="info" variant="soft" title="Esta página usa isso">
+            O tema natal, em Temas nomeados, deixa o Button em pílula, o Card com canto reto e o
+            Badge quadrado com a cor secundária. Alterne o tema e veja.
+          </Alert>
+
+          <Typography variant="body2" intent="neutral">
+            Na web o override tem especificidade (0,2,0): vence a regra base e as de variante e
+            tamanho, e perde de propósito para as de interação — um backgroundColor no root do
+            Button não apaga o hover. Partes que só têm efeito na web estão marcadas na tabela.
+          </Typography>
+        </YStack>
+
+        <YStack gap={3}>
+          <Typography variant="h6">3. CSS do app: classes documentadas (web)</Typography>
+          <Typography variant="body2" intent="neutral">
+            Cada componente escreve classes estáveis no DOM, com o prefixo haquick-, e expõe
+            estado e variante em atributos data-*. Um seletor no CSS do app muda todos os
+            componentes daquele tipo. A tabela abaixo é gerada do mesmo objeto que a suíte de
+            testes confere contra a folha de estilo: classe que aparece aqui existe, e classe
+            que existe aparece aqui.
+          </Typography>
+
+          <CodeBlock>{`/* app.css — só os Alert de erro ganham fundo mais forte */
+.haquick-alert[data-intent='error'][data-variant='soft'] { --bg: #FEE2E2; }
+
+/* o sm continua um pouco menor que o resto */
+.haquick-btn[data-size='sm'] { padding-inline: 14px; }`}</CodeBlock>
+
+          <CodeBlock>{`import { classes } from 'haquick/web';
+
+const css = \`.\${classes.Button.root}[data-variant='ghost'] { font-weight: 500; }\`;
+// classes.Button.root === 'haquick-btn'`}</CodeBlock>
+
+          <XStack gap={2} wrap>
+            {COMPONENT_NAMES.map((name) => (
+              <Chip
+                key={name}
+                size="sm"
+                intent="primary"
+                variant={name === selected ? 'solid' : 'outline'}
+                onPress={() => setSelected(name)}
+              >
+                {name}
+              </Chip>
+            ))}
+          </XStack>
+
+          <CssApiTable name={selected} />
+
+          <Typography variant="body2" intent="neutral">
+            Os templates (AuthTemplate, ListTemplate…) não têm classe própria: são composições
+            de Screen, Stack, Card e PageHeader, e é neles que a customização entra.
+          </Typography>
+        </YStack>
+
+        <YStack gap={3}>
+          <Typography variant="h6">4. Uma instância: className e style</Typography>
+          <Typography variant="body2" intent="neutral">
+            Todo componente aceita na raiz um escape hatch específico da plataforma. Na web,
+            className (adicionada depois da classe da biblioteca) e style (inline, vence o que o
+            componente calcula). No React Native, style com StyleProp, que entra por último no
+            array de estilo da raiz. Typography, Label e HelperText recebem TextStyle; os demais,
+            ViewStyle.
+          </Typography>
+
+          <CodeBlock>{`// web
+<Button className="cta" style={{ minWidth: 200 }}>Assinar</Button>
+<Card className="hero-card">…</Card>
+
+// native
+<Button style={{ minWidth: 200 }}>Assinar</Button>
+<Card style={{ borderRadius: 0 }}>…</Card>`}</CodeBlock>
+
+          <Alert intent="info" variant="soft" title="Por que não é a mesma prop">
+            Um style compartilhado precisaria ser a interseção do CSSProperties da web com o
+            ViewStyle do React Native — pequeno demais para servir. Código de app que usa className
+            é código web, e o typecheck avisa se ele for parar no entry point native. Quando o
+            mesmo ajuste precisa valer nos dois lados, ele é a camada 2.
+          </Alert>
+
+          <Typography variant="body2" intent="neutral">
+            Receitas para os ajustes pontuais mais comuns, sem envolver nada num Stack extra:
+          </Typography>
+
+          <CodeBlock>{`// margem pontual fora de um stack
+<Button style={{ marginTop: 24 }}>Continuar</Button>
+
+// dividir a linha: fill encolhe e cresce, fullWidth ocupa a coluna
+<XStack gap={2}>
+  <YStack fill><Button fullWidth>Editar</Button></YStack>
+  <YStack fill><Button fullWidth>Exportar</Button></YStack>
+</XStack>
+
+// tamanho fora da escala tipográfica
+<Typography variant="h1" style={{ fontSize: 64, lineHeight: 72 }}>3 × 1</Typography>
+
+// altura mínima
+<Card style={{ minHeight: 160 }}>…</Card>`}</CodeBlock>
+        </YStack>
+      </YStack>
     </Section>
   );
 }
@@ -259,7 +485,8 @@ export function BordersSection() {
 
       <Typography variant="body2" intent="neutral">
         Na web cada degrau é uma custom property e pode ser sobrescrito direto em CSS, sem passar
-        pelo createTheme.
+        pelo createTheme. No React Native o caminho é o createTheme: os componentes leem raios e
+        espessuras do provider.
       </Typography>
 
       <CodeBlock>{`/* app.css */
@@ -294,6 +521,65 @@ export function ShadowsSection() {
     dark: { surfaces: { shadowColor: '#8AB4FF' } },   // no escuro a sombra é clara
   },
 });`}</CodeBlock>
+      </YStack>
+    </Section>
+  );
+}
+
+
+export function ThemeInCodeSection() {
+  return (
+    <Section
+      title="Cores no código"
+      subtitle="Para quando um valor do tema precisa ir para algo que não é componente da biblioteca: um ícone, um gráfico, a status bar."
+    >
+      <YStack gap={4}>
+        <Typography variant="body2" intent="neutral">
+          useTheme devolve o tema resolvido do scheme em vigor: as superfícies (background,
+          color, borderColor, overlay…) e, para cada intenção, a cor e os slots derivados —
+          primary, primaryHover, primaryPress, primarySoft, primarySoftText, primaryContrastText
+          e assim por diante. Tudo tipado: theme.warning compila, theme.warnign não.
+        </Typography>
+
+        <CodeBlock>{`import { themeColor, useTheme } from 'haquick/native';
+
+function Status({ intent }: { intent: 'success' | 'error' }) {
+  const theme = useTheme();
+  return (
+    <>
+      <Ionicons name="alert-circle" color={theme.warning} />
+      {/* chave montada em runtime, ainda checada pelo tipo */}
+      <Ionicons name="ellipse" color={themeColor(theme, \`\${intent}SoftText\`)} />
+    </>
+  );
+}`}</CodeBlock>
+
+        <Typography variant="body2" intent="neutral">
+          useThemeControl lê e troca os dois eixos: o tema nomeado e o claro/escuro. Exige um
+          ThemeProvider acima.
+        </Typography>
+
+        <CodeBlock>{`const { resolvedMode, toggle, theme, themes, setTheme } = useThemeControl();`}</CodeBlock>
+
+        <Typography variant="body2" intent="neutral">
+          Uma intenção nova (além de primary, secondary, success, warning, error, info e
+          neutral) é declarada uma vez por augmentation. Depois disso ela vale em toda prop
+          intent, em createTheme e nas chaves de useTheme.
+        </Typography>
+
+        <CodeBlock>{`// haquick.d.ts no app
+import 'haquick/tokens';
+
+declare module 'haquick/tokens' {
+  interface CustomIntents {
+    teamA: true;
+  }
+}
+
+const theme = createTheme({ colors: { teamA: '#E11D48' } });
+
+<Button intent="teamA">Time A</Button>
+useTheme().teamAHover;`}</CodeBlock>
       </YStack>
     </Section>
   );

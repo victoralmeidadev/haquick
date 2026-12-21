@@ -82,6 +82,27 @@ export const Buttons: Story = {
       </XStack>
 
       <XStack gap={2} wrap align="center">
+        <Button startIcon="+">Novo</Button>
+        <Button variant="outline" intent="neutral" endIcon="→">
+          Próximo
+        </Button>
+        <Button variant="soft" intent="success" startIcon="✓" endIcon="↗">
+          Publicar
+        </Button>
+        <Button loading startIcon="+">
+          Salvando
+        </Button>
+      </XStack>
+
+      <YStack gap={2}>
+        <Button fullWidth>fullWidth</Button>
+        <Button fullWidth variant="outline" intent="neutral" startIcon="↓">
+          fullWidth com ícone
+        </Button>
+        <Button style={{ borderRadius: 999 }}>style: pílula</Button>
+      </YStack>
+
+      <XStack gap={2} wrap align="center">
         <IconButton label="Editar" variant="outline" intent="primary">
           ✎
         </IconButton>

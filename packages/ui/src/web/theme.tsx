@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { defaultThemeConfig, type ThemeConfig } from '../tokens/config';
+import type { ThemeColorKey } from '../tokens/themes';
 import { DEFAULT_THEME, generateThemeCSS } from '../tokens/css';
 import { useControllableState } from '../core/useControllableState';
 import type {
@@ -12,8 +13,6 @@ import type {
 } from '../core/theme';
 
 export type Theme = ThemeConfig['themes']['light'];
-
-export const radii = defaultThemeConfig.radii;
 
 export { generateThemeCSS };
 
@@ -176,7 +175,10 @@ export function useThemeControl(): ThemeControl {
   return { mode, resolvedMode, setMode, toggle, theme, themes, setTheme };
 }
 
-/** Lê um slot do tema pelo nome montado em runtime (ex: 'primaryHover'). */
-export function themeColor(theme: Theme, key: string | null): string | undefined {
-  return key === null ? undefined : (theme as unknown as Record<string, string>)[key];
+/**
+ * Lê uma cor do tema por uma chave montada em runtime (ex: 'primaryHover').
+ * Só aceita chaves que existem: superfícies e `${intenção}${slot}`.
+ */
+export function themeColor(theme: Theme, key: ThemeColorKey | null): string | undefined {
+  return key === null ? undefined : theme[key];
 }

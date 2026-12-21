@@ -16,9 +16,9 @@ export type ThemeProviderProps = {
    * Na web todos entram no CSS de uma vez, então alternar entre eles é trocar
    * um atributo — o mesmo custo de alternar claro/escuro.
    *
-   * Na web os quatro eixos (cores, superfícies, geometria e sombras) têm
-   * efeito, porque todos viram custom property. No native só cores e
-   * superfícies: raios e sombras ainda são lidos do módulo pelos componentes.
+   * Todos os eixos (cores, superfícies, geometria, sombras e overrides por
+   * componente) têm efeito nas duas plataformas: na web viram custom property
+   * e CSS gerado; no native os componentes leem o tema em vigor do provider.
    */
   themes?: ThemeMap;
   /** Chave do tema em vigor. Controlado — deixe de fora para usar `defaultTheme`. */

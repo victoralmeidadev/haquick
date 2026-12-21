@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,16 @@ if (existsSync(TARBALL)) ok(`gerado ${pkg.name}-${pkg.version}.tgz`);
 else {
   fail('pnpm pack não gerou o tarball');
   process.exit(1);
+}
+
+// O app consumidor aponta para o tarball da versão atual. Fixo no
+// package.json, ele quebrava a cada bump de versão.
+const appPkgFile = join(APP_DIR, 'package.json');
+const appPkg = JSON.parse(readFileSync(appPkgFile, 'utf8'));
+const spec = `file:../../packages/ui/${pkg.name}-${pkg.version}.tgz`;
+if (appPkg.dependencies[pkg.name] !== spec) {
+  appPkg.dependencies[pkg.name] = spec;
+  writeFileSync(appPkgFile, JSON.stringify(appPkg, null, 2) + '\n');
 }
 
 console.log('\ninstalação e build do app consumidor');

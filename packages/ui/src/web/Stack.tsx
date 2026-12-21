@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { ALIGN_CSS, JUSTIFY_CSS, type StackProps } from '../core/layout';
 import { space } from '../tokens/spacing';
+import { cx, type WebStyleProps } from './props';
 import './components.css';
 
-function stackStyle(direcao: 'row' | 'column', p: StackProps): CSSProperties {
+type Props = StackProps & WebStyleProps;
+
+function stackStyle(p: StackProps): CSSProperties {
   return {
-    display: 'flex',
-    flexDirection: direcao,
     gap: space(p.gap),
     padding: space(p.padding),
     alignItems: p.align ? ALIGN_CSS[p.align] : undefined,
@@ -18,12 +19,20 @@ function stackStyle(direcao: 'row' | 'column', p: StackProps): CSSProperties {
   };
 }
 
-export function XStack({ children, ...p }: StackProps) {
-  return <div style={stackStyle('row', p)}>{children}</div>;
+function StackOf(direction: 'row' | 'column') {
+  return function Stack({ children, className, style, ...p }: Props) {
+    return (
+      <div
+        className={cx('haquick-stack', className)}
+        data-direction={direction}
+        style={{ ...stackStyle(p), ...style }}
+      >
+        {children}
+      </div>
+    );
+  };
 }
 
-export function YStack({ children, ...p }: StackProps) {
-  return <div style={stackStyle('column', p)}>{children}</div>;
-}
-
+export const XStack = StackOf('row');
+export const YStack = StackOf('column');
 export const Stack = YStack;

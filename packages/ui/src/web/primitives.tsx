@@ -1,7 +1,8 @@
-import { createElement, type CSSProperties } from 'react';
+import { createElement, type CSSProperties, type KeyboardEvent, type ReactElement } from 'react';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { TAG_BY_VARIANT, TYPOGRAPHY } from '../core/typography';
-import { AVATAR_SIZES, ICON_BUTTON_SIZES, LINK_FONT, SPACER_SIZES } from '../core/scales';
+import { AVATAR_SIZES, ICON_BUTTON_SIZES, LABEL_FONT, LINK_FONT, SPACER_SIZES } from '../core/scales';
 import { space } from '../tokens/spacing';
 import type {
   AvatarProps,
@@ -19,11 +20,19 @@ import type {
 } from '../core/components';
 import './components.css';
 
-export function Typography({ variant = 'body1', intent, children, align, color }: TypographyProps) {
+export function Typography({
+  variant = 'body1',
+  intent,
+  children,
+  align,
+  color,
+  className,
+  style,
+}: TypographyProps & WebStyleProps): ReactElement {
   applyTheme();
   const t = TYPOGRAPHY[variant];
 
-  const style: CSSProperties = {
+  const computed: CSSProperties = {
     fontSize: t.size,
     lineHeight: `${t.line}px`,
     fontWeight: t.weight,
@@ -35,23 +44,58 @@ export function Typography({ variant = 'body1', intent, children, align, color }
 
   return createElement(
     TAG_BY_VARIANT[variant],
-    { className: 'haquick-txt', 'data-intent': intent, style },
+    {
+      className: cx('haquick-txt', className),
+      'data-intent': intent,
+      style: { ...computed, ...style },
+    },
     children
   );
 }
 
-export function Card({ children, raised = 0, gap, padding, width, maxWidth, fill }: CardProps) {
+export function Card({
+  children,
+  raised = 0,
+  gap,
+  padding,
+  width,
+  maxWidth,
+  fill,
+  onPress,
+  disabled,
+  className,
+  style,
+}: CardProps & WebStyleProps) {
   applyTheme();
+  const interactive = onPress && !disabled;
   return (
     <div
-      className="haquick-card"
+      className={cx('haquick-card', className)}
       data-raised={raised || undefined}
+      data-pressable={onPress ? 'true' : undefined}
+      data-disabled={disabled ? 'true' : undefined}
+      role={onPress ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-disabled={onPress && disabled ? true : undefined}
+      onClick={interactive ? onPress : undefined}
+      onKeyDown={
+        interactive
+          ? (e: KeyboardEvent<HTMLDivElement>) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onPress();
+              }
+            }
+          : undefined
+      }
       style={{
         gap: space(gap),
         padding: padding !== undefined ? space(padding) : undefined,
         width,
         maxWidth,
         flexGrow: fill ? 1 : undefined,
+        ...style,
       }}
     >
       {children}
@@ -59,34 +103,54 @@ export function Card({ children, raised = 0, gap, padding, width, maxWidth, fill
   );
 }
 
-export function CardHeader({ children }: { children?: React.ReactNode }) {
-  return <div className="haquick-card-head">{children}</div>;
+type PartProps = { children?: React.ReactNode } & WebStyleProps;
+
+export function CardHeader({ children, className, style }: PartProps) {
+  return (
+    <div className={cx('haquick-card-head', className)} style={style}>
+      {children}
+    </div>
+  );
 }
 
-export function CardContent({ children }: { children?: React.ReactNode }) {
-  return <div className="haquick-card-content">{children}</div>;
+export function CardContent({ children, className, style }: PartProps) {
+  return (
+    <div className={cx('haquick-card-content', className)} style={style}>
+      {children}
+    </div>
+  );
 }
 
 export function CardFooter({
   children,
   divided,
   justify = 'start',
-}: {
-  children?: React.ReactNode;
+  className,
+  style,
+}: PartProps & {
   divided?: boolean;
   justify?: 'start' | 'center' | 'end' | 'between';
 }) {
   const map = { start: 'flex-start', center: 'center', end: 'flex-end', between: 'space-between' };
   return (
-    <div className="haquick-card-foot" data-divided={divided || undefined} style={{ justifyContent: map[justify] }}>
+    <div
+      className={cx('haquick-card-foot', className)}
+      data-divided={divided || undefined}
+      style={{ justifyContent: map[justify], ...style }}
+    >
       {children}
     </div>
   );
 }
 
-export function CardTitle({ children, subtitle }: { children?: React.ReactNode; subtitle?: React.ReactNode }) {
+export function CardTitle({
+  children,
+  subtitle,
+  className,
+  style,
+}: PartProps & { subtitle?: React.ReactNode }) {
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+    <div className={cx('haquick-card-title', className)} style={style}>
       <Typography variant="h6">{children}</Typography>
       {subtitle ? (
         <Typography variant="body2" intent="neutral">
@@ -97,18 +161,24 @@ export function CardTitle({ children, subtitle }: { children?: React.ReactNode; 
   );
 }
 
-export function CardMedia({ src, alt, height = 160 }: { src: string; alt?: string; height?: number }) {
+export function CardMedia({
+  src,
+  alt,
+  height = 160,
+  className,
+  style,
+}: { src: string; alt?: string; height?: number } & WebStyleProps) {
   return (
-    <div className="haquick-card-media" style={{ height }}>
+    <div className={cx('haquick-card-media', className)} style={{ height, ...style }}>
       <img src={src} alt={alt ?? ''} />
     </div>
   );
 }
 
-export function Badge({ children, intent = 'primary' }: BadgeProps) {
+export function Badge({ children, intent = 'primary', size = 'md', className, style }: BadgeProps & WebStyleProps) {
   applyTheme();
   return (
-    <span className="haquick-badge" data-intent={intent}>
+    <span className={cx('haquick-badge', className)} data-intent={intent} data-size={size} style={style}>
       {children}
     </span>
   );
@@ -123,23 +193,49 @@ export function Chip({
   onPress,
   onRemove,
   disabled,
-}: ChipProps) {
+  className,
+  style,
+}: ChipProps & WebStyleProps) {
   applyTheme();
+
+  const onKeyDown = onPress
+    ? (e: KeyboardEvent<HTMLSpanElement>) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onPress();
+        }
+      }
+    : undefined;
+
   return (
     <span
-      className="haquick-chip"
+      className={cx('haquick-chip', className)}
       data-intent={intent}
       data-variant={variant}
       data-size={size}
       data-pressable={onPress ? 'true' : undefined}
       data-disabled={disabled ? 'true' : undefined}
       onClick={onPress}
+      onKeyDown={onKeyDown}
       role={onPress ? 'button' : undefined}
+      tabIndex={onPress && !disabled ? 0 : undefined}
+      aria-disabled={onPress && disabled ? true : undefined}
+      style={style}
     >
       {leading}
       {children}
       {onRemove ? (
-        <button type="button" className="haquick-chip-x" aria-label="Remover" onClick={onRemove}>
+        <button
+          type="button"
+          className="haquick-chip-x"
+          aria-label="Remover"
+          disabled={disabled}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
+        >
           ✕
         </button>
       ) : null}
@@ -147,33 +243,54 @@ export function Chip({
   );
 }
 
-export function Avatar({ src, initials, label, intent = 'primary', size = 'md' }: AvatarProps) {
+export function Avatar({
+  src,
+  initials,
+  label,
+  intent = 'primary',
+  size = 'md',
+  className,
+  style,
+}: AvatarProps & WebStyleProps) {
   applyTheme();
   const s = AVATAR_SIZES[size];
   return (
     <span
-      className="haquick-avatar"
+      className={cx('haquick-avatar', className)}
       data-intent={intent}
-      style={{ width: s.box, height: s.box, fontSize: s.font }}
+      data-size={size}
+      style={{ width: s.box, height: s.box, fontSize: s.font, ...style }}
     >
       {src ? <img src={src} alt={label ?? ''} /> : initials}
     </span>
   );
 }
 
-export function Skeleton({ variant = 'text', width, height }: SkeletonProps) {
+export function Skeleton({ variant = 'text', width, height, className, style }: SkeletonProps & WebStyleProps) {
   applyTheme();
-  return <div className="haquick-skel" data-variant={variant} style={{ width, height }} />;
+  return (
+    <div
+      className={cx('haquick-skel', className)}
+      data-variant={variant}
+      style={{ width, height, ...style }}
+    />
+  );
 }
 
-export function Divider({ orientation = 'horizontal' }: DividerProps) {
+export function Divider({ orientation = 'horizontal', className, style }: DividerProps & WebStyleProps) {
   applyTheme();
-  return <hr className="haquick-divider" data-orientation={orientation} />;
+  return <hr className={cx('haquick-divider', className)} data-orientation={orientation} style={style} />;
 }
 
-export function Spacer({ size = 'md', fill }: SpacerProps) {
+export function Spacer({ size = 'md', fill, className, style }: SpacerProps & WebStyleProps) {
   const v = SPACER_SIZES[size];
-  return <div style={{ width: v, height: v, flexGrow: fill ? 1 : undefined }} />;
+  return (
+    <div
+      className={cx('haquick-spacer', className)}
+      data-fill={fill ? 'true' : undefined}
+      style={{ width: v, height: v, ...style }}
+    />
+  );
 }
 
 export function IconButton({
@@ -185,17 +302,19 @@ export function IconButton({
   rounded,
   disabled,
   onPress,
-}: IconButtonProps) {
+  className,
+  style,
+}: IconButtonProps & WebStyleProps) {
   applyTheme();
   const s = ICON_BUTTON_SIZES[size];
   return (
     <button
       type="button"
-      className="haquick-ib"
+      className={cx('haquick-ib', className)}
       data-variant={variant}
       data-intent={intent}
       data-rounded={rounded ? 'true' : undefined}
-      style={{ width: s.box, height: s.box, fontSize: s.font }}
+      style={{ width: s.box, height: s.box, fontSize: s.font, ...style }}
       aria-label={label}
       disabled={disabled}
       onClick={onPress}
@@ -213,43 +332,49 @@ export function Link({
   size = 'md',
   disabled,
   onPress,
-}: LinkProps) {
+  className,
+  style,
+}: LinkProps & WebStyleProps) {
   applyTheme();
   const f = LINK_FONT[size];
-  const comuns = {
-    className: 'haquick-link',
+  const shared = {
+    className: cx('haquick-link', className),
     'data-intent': intent,
     'data-underline': underline,
     'data-disabled': disabled ? 'true' : undefined,
-    style: { fontSize: f.size, lineHeight: `${f.line}px` },
+    style: { fontSize: f.size, lineHeight: `${f.line}px`, ...style },
   } as const;
 
   return href ? (
-    <a {...comuns} href={href}>
+    <a {...shared} href={href} aria-disabled={disabled || undefined}>
       {children}
     </a>
   ) : (
-    <button {...comuns} type="button" onClick={onPress}>
+    <button {...shared} type="button" disabled={disabled} onClick={onPress}>
       {children}
     </button>
   );
 }
 
-export function Label({ children, required, size = 'md' }: LabelProps) {
+export function Label({ children, required, size = 'md', htmlFor, className, style }: LabelProps & WebStyleProps) {
   applyTheme();
-  const f = { sm: 12, md: 13, lg: 15 }[size];
+  const f = LABEL_FONT[size];
   return (
-    <label className="haquick-label" style={{ fontSize: f }}>
+    <label
+      className={cx('haquick-label', className)}
+      htmlFor={htmlFor}
+      style={{ fontSize: f.size, lineHeight: `${f.line}px`, ...style }}
+    >
       {children}
       {required ? <span className="haquick-label-req"> *</span> : null}
     </label>
   );
 }
 
-export function HelperText({ children, error }: HelperTextProps) {
+export function HelperText({ children, error, className, style }: HelperTextProps & WebStyleProps) {
   applyTheme();
   return (
-    <span className="haquick-helper" data-error={error ? 'true' : undefined}>
+    <span className={cx('haquick-helper', className)} data-error={error ? 'true' : undefined} style={style}>
       {children}
     </span>
   );

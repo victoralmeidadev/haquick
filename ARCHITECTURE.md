@@ -127,12 +127,65 @@ montagem e de novo quando a folha se fecha sozinha. `sheetAction()` em
 
 Guarda: `packages/ui/src/core/sheet.test.ts`.
 
-### Raios e sombras não seguem o provider no native
+### Geometria vem do provider, não do módulo
 
-Os componentes leem esses valores do módulo, dentro de `StyleSheet.create` no
-topo do arquivo, antes de existir Context. `themes` no provider muda cores e
-superfícies; geometria, não. Mudar isso exige tirar a geometria do escopo de
-módulo em todos os componentes native. Limitação documentada no CHANGELOG.
+`useThemeConfig()` (interno, em `native/theme.tsx`) devolve o `ThemeConfig`
+em vigor — raios, espessuras, escala de sombras e overrides. Nenhum componente native lê
+`radii`, `defaultShape` ou `shadows` de `tokens/` diretamente, nem dentro de
+`StyleSheet.create`: o que depende do tema é montado no render. Foi assim que
+`createTheme({ shape, shadows })` passou a valer no mobile; até a 0.1.1 só as
+cores seguiam o provider.
+
+Sem guarda automática. O sinal de regressão é um import de `defaultShape`,
+`radii` ou `shadows` de `../tokens/` num arquivo de `native/`.
+
+### O escape hatch é por plataforma
+
+Todo componente aceita `className` e `style` na web e `style` no native, na
+raiz, entrando depois do que o componente calcula. Não é uma prop
+compartilhada de propósito: um `style` comum seria a interseção de
+`CSSProperties` com `ViewStyle`, e a interseção é pequena demais para servir.
+Código de app que usa `className` é código web, e o typecheck do entry point
+native acusa. Os tipos são `WebStyleProps` e `NativeStyleProps`.
+
+Guarda: `packages/ui/src/web/classes.test.tsx` ("escape hatch").
+
+### A anatomia é declarada, não descoberta
+
+`core/cssApi.ts` lista, por componente, as partes (classe na web), os estados
+(atributo) e as partes que o native aplica. É o que o site documenta, o
+vocabulário de `createTheme({ components })` e o que a biblioteca promete
+manter. Fica em `core/` porque `tokens/css.ts` precisa das classes para gerar
+o CSS dos overrides, e `tokens` não pode importar de `web/` (puxaria o CSS).
+O teste confere os dois sentidos contra `components.css` e `parts.css`: classe
+declarada sem regra e regra sem declaração falham. Estrutura que precise ser
+alvo de CSS ganha classe; estilo inline fica só para o que é calculado por
+prop (largura, tamanho, cor literal).
+
+Guarda: `packages/ui/src/web/classes.test.tsx` ("manifesto de classes").
+
+### Override de componente tem especificidade (0,2,0) e vem por último
+
+`createTheme({ components })` vira, na web, uma regra por parte com a classe
+repetida (`.haquick-btn.haquick-btn`) e o tema em `:where()`, que não soma.
+O número é calculado: precisa vencer a regra base da parte (0,1,0) e empatar
+com as de variante e tamanho (0,2,0), que vence por vir depois; e precisa
+**perder** para as de interação, como `.haquick-btn:hover:not(:disabled)`
+(0,3,0) — senão um `backgroundColor` no override apagaria o hover. Uma parte
+que não é a raiz é ancorada nela dentro de `:where()`, porque a mesma classe
+pode ser raiz de um componente e parte de outro (`haquick-spin`).
+
+"Por último" é garantia do `ThemeProvider` da web, que injeta o CSS dos temas
+no fim do `<head>`. Quem usa `generateThemeCSS` num script de build precisa
+colocar a saída depois de `haquick/styles.css`; o tema padrão embutido no
+pacote não tem overrides, então a ordem lá não importa.
+
+No native não há especificidade: a parte entra no array de estilo depois do
+que o componente calcula e antes do `style` do app. Cor `'$slot'` é resolvida
+pelo tema em vigor, em `native/overrides.ts`.
+
+Guarda: `packages/ui/src/tokens/css.test.ts` ("overrides por componente") e
+`web/classes.test.tsx` ("overrides do tema na web").
 
 ## API compartilhada
 

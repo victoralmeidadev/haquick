@@ -56,9 +56,20 @@ export const NAV: NavGroup[] = [
         label: 'Layout',
         anchors: [
           { id: 'stacks', label: 'XStack e YStack' },
+          { id: 'spacing', label: 'Escala de espaçamento' },
           { id: 'divider-spacer', label: 'Divider e Spacer' },
           { id: 'card', label: 'Card' },
           { id: 'card-parts', label: 'Partes do Card' },
+        ],
+      },
+      {
+        id: 'page',
+        label: 'Página',
+        anchors: [
+          { id: 'screen', label: 'Screen' },
+          { id: 'page-header', label: 'PageHeader' },
+          { id: 'empty-state', label: 'EmptyState' },
+          { id: 'stat-card', label: 'StatCard' },
         ],
       },
       {
@@ -78,6 +89,16 @@ export const NAV: NavGroup[] = [
           { id: 'accordion', label: 'Accordion' },
         ],
       },
+      {
+        id: 'chat',
+        label: 'Chat',
+        anchors: [
+          { id: 'message', label: 'Message' },
+          { id: 'tool-call', label: 'ToolCall' },
+          { id: 'composer', label: 'Composer' },
+        ],
+      },
+      { id: 'templates', label: 'Templates' },
       {
         id: 'web-only',
         label: 'Exclusivo de web',
@@ -99,7 +120,13 @@ export const NAV: NavGroup[] = [
       { id: 'runtime-themes', label: 'Claro e escuro' },
       { id: 'borders', label: 'Bordas' },
       { id: 'shadows', label: 'Sombras' },
+      { id: 'component-api', label: 'Por componente' },
+      { id: 'theme-in-code', label: 'Cores no código' },
     ],
+  },
+  {
+    group: 'Referência',
+    items: [{ id: 'props', label: 'Props' }],
   },
 ];
 

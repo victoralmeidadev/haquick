@@ -10,6 +10,7 @@ import {
 } from 'react';
 import * as RadixTooltip from '@radix-ui/react-tooltip';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { Typography, IconButton } from './primitives';
 import { DURATIONS, TIMELINE_DOT } from '../core/scales';
 import type {
@@ -27,12 +28,27 @@ import type {
 import { useControllableState } from '../core/useControllableState';
 import './components.css';
 
-export function Alert({ title, children, intent = 'info', variant = 'outline', icon, action }: AlertProps) {
+export function Alert({
+  title,
+  children,
+  intent = 'info',
+  variant = 'outline',
+  icon,
+  action,
+  className,
+  style,
+}: AlertProps & WebStyleProps) {
   applyTheme();
   return (
-    <div className="haquick-alert" role="alert" data-intent={intent} data-variant={variant}>
+    <div
+      className={cx('haquick-alert', className)}
+      role="alert"
+      data-intent={intent}
+      data-variant={variant}
+      style={style}
+    >
       {icon}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div className="haquick-alert-content">
         {title ? <p className="haquick-alert-title">{title}</p> : null}
         {typeof children === 'string' ? <p className="haquick-alert-body">{children}</p> : children}
       </div>
@@ -41,16 +57,24 @@ export function Alert({ title, children, intent = 'info', variant = 'outline', i
   );
 }
 
-export function EmptyState({ title, description, icon, intent = 'neutral', action }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  icon,
+  intent = 'neutral',
+  action,
+  className,
+  style,
+}: EmptyStateProps & WebStyleProps) {
   applyTheme();
   return (
-    <div className="haquick-empty">
+    <div className={cx('haquick-empty', className)} style={style}>
       {icon ? (
         <div className="haquick-glyph" data-intent={intent}>
           {icon}
         </div>
       ) : null}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'center', maxWidth: 380 }}>
+      <div className="haquick-empty-body">
         <Typography variant="h6" align="center">
           {title}
         </Typography>
@@ -65,12 +89,17 @@ export function EmptyState({ title, description, icon, intent = 'neutral', actio
   );
 }
 
-export function List({ children, width }: { children?: ReactNode; width?: number }) {
+export function List({
+  children,
+  width,
+  className,
+  style,
+}: { children?: ReactNode; width?: number } & WebStyleProps) {
   applyTheme();
   const items = Children.toArray(children).filter(isValidElement);
 
   return (
-    <div className="haquick-list" style={{ width }}>
+    <div className={cx('haquick-list', className)} style={{ width, ...style }}>
       {items.map((item, i) =>
         cloneElement(item as ReactElement<ListItemProps>, { first: i === 0 })
       )}
@@ -78,11 +107,20 @@ export function List({ children, width }: { children?: ReactNode; width?: number
   );
 }
 
-export function ListItem({ title, subtitle, leading, trailing, onPress, first }: ListItemProps) {
+export function ListItem({
+  title,
+  subtitle,
+  leading,
+  trailing,
+  onPress,
+  first,
+  className,
+  style,
+}: ListItemProps & WebStyleProps) {
   const content = (
     <>
       {leading}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <div className="haquick-li-body">
         {typeof title === 'string' ? <Typography variant="subtitle2">{title}</Typography> : title}
         {typeof subtitle === 'string' ? (
           <Typography variant="body2" intent="neutral">
@@ -97,22 +135,29 @@ export function ListItem({ title, subtitle, leading, trailing, onPress, first }:
   );
 
   return onPress ? (
-    <button type="button" className="haquick-li" data-first={first || undefined} data-pressable="true" onClick={onPress}>
+    <button
+      type="button"
+      className={cx('haquick-li', className)}
+      data-first={first || undefined}
+      data-pressable="true"
+      onClick={onPress}
+      style={style}
+    >
       {content}
     </button>
   ) : (
-    <div className="haquick-li" data-first={first || undefined}>
+    <div className={cx('haquick-li', className)} data-first={first || undefined} style={style}>
       {content}
     </div>
   );
 }
 
-export function Timeline({ children }: { children?: ReactNode }) {
+export function Timeline({ children, className, style }: { children?: ReactNode } & WebStyleProps) {
   applyTheme();
   const items = Children.toArray(children).filter(isValidElement);
 
   return (
-    <div className="haquick-tl">
+    <div className={cx('haquick-tl', className)} style={style}>
       {items.map((item, i) =>
         cloneElement(item as ReactElement<TimelineItemProps>, { last: i === items.length - 1 })
       )}
@@ -128,15 +173,17 @@ export function TimelineItem({
   variant = 'filled',
   size = 'md',
   last,
-}: TimelineItemProps) {
+  className,
+  style,
+}: TimelineItemProps & WebStyleProps) {
   const d = TIMELINE_DOT[size];
   return (
-    <div className="haquick-tl-item">
+    <div className={cx('haquick-tl-item', className)} data-last={last || undefined} style={style}>
       <div className="haquick-tl-col">
         <span className="haquick-dot" data-intent={intent} data-variant={variant} style={{ width: d, height: d }} />
         {!last ? <span className="haquick-tl-line" /> : null}
       </div>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, paddingBottom: last ? 0 : 16 }}>
+      <div className="haquick-tl-body">
         {typeof title === 'string' ? <Typography variant="subtitle2">{title}</Typography> : title}
         {typeof subtitle === 'string' ? (
           <Typography variant="caption" intent="neutral">
@@ -151,17 +198,26 @@ export function TimelineItem({
   );
 }
 
-export function PageHeader({ title, subtitle, onBack, leading, actions, divided }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  subtitle,
+  onBack,
+  leading,
+  actions,
+  divided,
+  className,
+  style,
+}: PageHeaderProps & WebStyleProps) {
   applyTheme();
   return (
-    <div className="haquick-ph" data-divided={divided || undefined}>
+    <div className={cx('haquick-ph', className)} data-divided={divided || undefined} style={style}>
       {onBack ? (
         <IconButton label="Voltar" onPress={onBack}>
           ←
         </IconButton>
       ) : null}
       {leading}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <div className="haquick-ph-body">
         {typeof title === 'string' ? <Typography variant="h4">{title}</Typography> : title}
         {typeof subtitle === 'string' ? (
           <Typography variant="body2" intent="neutral">
@@ -171,22 +227,22 @@ export function PageHeader({ title, subtitle, onBack, leading, actions, divided 
           subtitle
         )}
       </div>
-      {actions ? <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{actions}</div> : null}
+      {actions ? <div className="haquick-ph-actions">{actions}</div> : null}
     </div>
   );
 }
 
-export function StatCard({ label, value, hint, intent, trailing }: StatCardProps) {
+export function StatCard({ label, value, hint, intent, trailing, className, style }: StatCardProps & WebStyleProps) {
   applyTheme();
   return (
-    <div className="haquick-card" data-raised="1" style={{ flexGrow: 1, flexBasis: 180, gap: 8 }}>
+    <div className={cx('haquick-card haquick-stat', className)} data-raised="1" style={style}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
           <Typography variant="caption" intent="neutral">
             {label}
           </Typography>
           {typeof value === 'string' || typeof value === 'number' ? (
-            <span className="haquick-txt" data-intent={intent} style={{ fontSize: 28, lineHeight: '32px', fontWeight: 700 }}>
+            <span className="haquick-txt haquick-stat-value" data-intent={intent}>
               {value}
             </span>
           ) : (
@@ -204,7 +260,14 @@ export function StatCard({ label, value, hint, intent, trailing }: StatCardProps
   );
 }
 
-export function Fade({ children, visible = true, speed = 'medium', unmountOnExit }: FadeProps) {
+export function Fade({
+  children,
+  visible = true,
+  speed = 'medium',
+  unmountOnExit,
+  className,
+  style,
+}: FadeProps & WebStyleProps) {
   const [mounted, setMounted] = useState(visible);
 
   useEffect(() => {
@@ -221,15 +284,15 @@ export function Fade({ children, visible = true, speed = 'medium', unmountOnExit
 
   return (
     <div
-      className="haquick-fade"
-      style={{ opacity: visible ? 1 : 0, ['--dur' as string]: `${DURATIONS[speed]}ms` }}
+      className={cx('haquick-fade', className)}
+      style={{ opacity: visible ? 1 : 0, ['--dur' as string]: `${DURATIONS[speed]}ms`, ...style }}
     >
       {children}
     </div>
   );
 }
 
-export function Collapse({ children, open = false, speed = 'medium' }: CollapseProps) {
+export function Collapse({ children, open = false, speed = 'medium', className, style }: CollapseProps & WebStyleProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [measuredHeight, setMeasuredHeight] = useState(0);
 
@@ -244,19 +307,19 @@ export function Collapse({ children, open = false, speed = 'medium' }: CollapseP
 
   return (
     <div
-      className="haquick-collapse"
-      style={{ height: open ? measuredHeight : 0, ['--dur' as string]: `${DURATIONS[speed]}ms` }}
+      className={cx('haquick-collapse', className)}
+      style={{ height: open ? measuredHeight : 0, ['--dur' as string]: `${DURATIONS[speed]}ms`, ...style }}
     >
       <div ref={ref}>{children}</div>
     </div>
   );
 }
 
-export function Accordion({ children }: { children?: ReactNode }) {
+export function Accordion({ children, className, style }: { children?: ReactNode } & WebStyleProps) {
   applyTheme();
   const items = Children.toArray(children).filter(isValidElement);
   return (
-    <div className="haquick-acc">
+    <div className={cx('haquick-acc', className)} style={style}>
       {items.map((item, i) =>
         cloneElement(item as ReactElement<AccordionItemProps>, { first: i === 0 })
       )}
@@ -272,11 +335,18 @@ export function AccordionItem({
   onOpenChange,
   disabled,
   first,
-}: AccordionItemProps) {
+  className,
+  style,
+}: AccordionItemProps & WebStyleProps) {
   const [isOpen, setIsOpen] = useControllableState(open, defaultOpen, onOpenChange);
 
   return (
-    <div className="haquick-acc-item" data-first={first || undefined} data-disabled={disabled ? 'true' : undefined}>
+    <div
+      className={cx('haquick-acc-item', className)}
+      data-first={first || undefined}
+      data-disabled={disabled ? 'true' : undefined}
+      style={style}
+    >
       <button
         type="button"
         className="haquick-acc-head"
@@ -303,14 +373,19 @@ export function AccordionItem({
   );
 }
 
-export function Tooltip({ children, label, placement = 'top' }: TooltipProps) {
+export function Tooltip({ children, label, placement = 'top', className, style }: TooltipProps & WebStyleProps) {
   applyTheme();
   return (
     <RadixTooltip.Provider delayDuration={200}>
       <RadixTooltip.Root>
         <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
         <RadixTooltip.Portal>
-          <RadixTooltip.Content className="haquick-tip" side={placement} sideOffset={6}>
+          <RadixTooltip.Content
+            className={cx('haquick-tip', className)}
+            side={placement}
+            sideOffset={6}
+            style={style}
+          >
             {label}
           </RadixTooltip.Content>
         </RadixTooltip.Portal>

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { applyTheme } from './theme';
+import { cx, type WebStyleProps } from './props';
 import { Typography, IconButton, Badge } from './primitives';
 import { Input, Spinner } from './controls';
 import { Collapse } from './composed';
@@ -16,8 +17,6 @@ import type {
 } from '../core/chat';
 import './components.css';
 
-const ALIGNMENT = { user: 'flex-end', assistant: 'flex-start', system: 'center' } as const;
-
 export function Message({
   role,
   children,
@@ -27,12 +26,14 @@ export function Message({
   streaming,
   status,
   actions,
-}: MessageProps) {
+  className,
+  style,
+}: MessageProps & WebStyleProps) {
   applyTheme();
 
   if (role === 'system') {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
+      <div className={cx('haquick-msg-row haquick-msg-system', className)} data-role="system" style={style}>
         <Typography variant="caption" intent="neutral" align="center">
           {children}
         </Typography>
@@ -40,23 +41,15 @@ export function Message({
     );
   }
 
-  const doAssistente = role === 'assistant';
+  const fromAssistant = role === 'assistant';
 
   return (
-    <div className="haquick-msg-row" style={{ justifyContent: ALIGNMENT[role] }}>
-      {doAssistente && avatar ? <div style={{ paddingTop: 4 }}>{avatar}</div> : null}
+    <div className={cx('haquick-msg-row', className)} data-role={role} style={style}>
+      {fromAssistant && avatar ? <div style={{ paddingTop: 4 }}>{avatar}</div> : null}
 
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 4,
-          maxWidth: '78%',
-          alignItems: doAssistente ? 'flex-start' : 'flex-end',
-        }}
-      >
+      <div className="haquick-msg-col">
         {author || timestamp ? (
-          <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
+          <div className="haquick-msg-meta">
             {author ? <Typography variant="caption">{author}</Typography> : null}
             {timestamp ? (
               <Typography variant="caption" intent="neutral">
@@ -86,24 +79,24 @@ export function Message({
           </Typography>
         ) : null}
 
-        {actions ? <div style={{ display: 'flex', gap: 4, paddingTop: 2 }}>{actions}</div> : null}
+        {actions ? <div className="haquick-msg-actions">{actions}</div> : null}
       </div>
     </div>
   );
 }
 
-export function MessageList({ children, empty, isEmpty }: MessageListProps) {
+export function MessageList({ children, empty, isEmpty, className, style }: MessageListProps & WebStyleProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '12px 0' }}>
+    <div className={cx('haquick-msg-list', className)} style={style}>
       {isEmpty ? empty : children}
     </div>
   );
 }
 
-export function Suggestions({ items, onSelect, disabled }: SuggestionsProps) {
+export function Suggestions({ items, onSelect, disabled, className, style }: SuggestionsProps & WebStyleProps) {
   if (items.length === 0) return null;
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div className={cx('haquick-suggestions', className)} style={style}>
       {items.map((item) => (
         <Chip key={item} size="sm" intent="primary" disabled={disabled} onPress={() => onSelect?.(item)}>
           {item}
@@ -113,7 +106,7 @@ export function Suggestions({ items, onSelect, disabled }: SuggestionsProps) {
   );
 }
 
-export function TypingIndicator({ intent = 'neutral', speed = 320 }: TypingIndicatorProps) {
+export function TypingIndicator({ intent = 'neutral', speed = 320, className, style }: TypingIndicatorProps & WebStyleProps) {
   applyTheme();
   const [step, setStep] = useState(0);
 
@@ -123,7 +116,12 @@ export function TypingIndicator({ intent = 'neutral', speed = 320 }: TypingIndic
   }, [speed]);
 
   return (
-    <div className="haquick-typing" role="status" aria-label="O assistente está digitando">
+    <div
+      className={cx('haquick-typing', className)}
+      role="status"
+      aria-label="O assistente está digitando"
+      style={style}
+    >
       {[0, 1, 2].map((i) => (
         <span
           key={i}
@@ -143,7 +141,7 @@ const STATUS_LABEL: Record<ToolCallStatus, { text: string; intent: 'primary' | '
 
 function Block({ title, content }: { title: string; content: string }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <div className="haquick-tool-section">
       <Typography variant="overline" intent="neutral">
         {title}
       </Typography>
@@ -156,14 +154,22 @@ function Block({ title, content }: { title: string; content: string }) {
   );
 }
 
-export function ToolCall({ name, status = 'running', args, result, defaultOpen = false }: ToolCallProps) {
+export function ToolCall({
+  name,
+  status = 'running',
+  args,
+  result,
+  defaultOpen = false,
+  className,
+  style,
+}: ToolCallProps & WebStyleProps) {
   applyTheme();
   const [open, setOpen] = useControllableState<boolean>(undefined, defaultOpen);
   const label = STATUS_LABEL[status];
   const hasDetails = Boolean(args || result);
 
   return (
-    <div className="haquick-tool">
+    <div className={cx('haquick-tool', className)} data-status={status} style={style}>
       <button
         type="button"
         className="haquick-tool-head"
@@ -182,7 +188,7 @@ export function ToolCall({ name, status = 'running', args, result, defaultOpen =
 
       {hasDetails ? (
         <Collapse open={open} speed="quick">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '0 12px 12px' }}>
+          <div className="haquick-tool-body">
             {args ? <Block title="Argumentos" content={args} /> : null}
             {result ? <Block title="Resultado" content={result} /> : null}
           </div>
@@ -203,7 +209,9 @@ export function Composer({
   leading,
   header,
   rows = 2,
-}: ComposerProps) {
+  className,
+  style,
+}: ComposerProps & WebStyleProps) {
   applyTheme();
   const [text, setText] = useControllableState(value, '', onChangeText);
   const [resetKey, setResetKey] = useState(0);
@@ -220,11 +228,11 @@ export function Composer({
   };
 
   return (
-    <div className="haquick-composer">
+    <div className={cx('haquick-composer', className)} data-busy={busy ? 'true' : undefined} style={style}>
       {header}
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+      <div className="haquick-composer-row">
         {leading}
-        <div style={{ flex: 1 }}>
+        <div className="haquick-composer-field">
           <Input
             key={resetKey}
             multiline
