@@ -31,7 +31,7 @@ export function Dialog({
       accessibilityViewIsModal
     >
       {/* Clique fora fecha — o equivalente ao overlay do Radix. */}
-      <Pressable style={[styles.overlay, parts.overlay]} onPress={close}>
+      <Pressable style={[styles.overlay, { backgroundColor: theme.overlay }, parts.overlay]} onPress={close}>
         <Pressable
           onPress={() => {}}
           style={[
@@ -69,7 +69,6 @@ export function Dialog({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 16,

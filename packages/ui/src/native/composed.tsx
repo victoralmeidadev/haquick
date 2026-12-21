@@ -7,7 +7,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import { DURATIONS, TIMELINE_DOT, VARIANT_SLOTS, slot } from '../core/scales';
+import { TYPOGRAPHY } from '../core/typography';
+import { DURATIONS, ICON_BUTTON_SIZES, TIMELINE_DOT, VARIANT_SLOTS, slot } from '../core/scales';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { themeColor, useTheme, useThemeConfig } from './theme';
 import { useOverrides } from './overrides';
@@ -130,7 +131,8 @@ export function EmptyState({
           </Typography>
         ) : null}
       </View>
-      {action}
+      {/* O View absorve o `alignSelf: flex-start` do Button, que venceria o `alignItems` daqui. */}
+      {action ? <View style={styles.emptyAction}>{action}</View> : null}
     </View>
   );
 }
@@ -311,8 +313,12 @@ export function PageHeader({
       ]}
     >
       {onBack ? (
-        <IconButton label="Voltar" onPress={onBack}>
-          ←
+        <IconButton
+          label="Voltar"
+          onPress={onBack}
+          style={typeof title === 'string' ? styles.backAligned : undefined}
+        >
+          <View style={[styles.backChevron, { borderColor: theme.color }]} />
         </IconButton>
       ) : null}
       {leading}
@@ -503,6 +509,18 @@ export function AccordionItem({
 }
 
 const styles = StyleSheet.create({
+  emptyAction: { alignItems: 'center', gap: 12 },
+  // Centraliza o botão na primeira linha do título (h4), que é mais baixa que ele.
+  backAligned: { marginTop: (TYPOGRAPHY.h4.line - ICON_BUTTON_SIZES.md.box) / 2 },
+  // Seta desenhada: um caractere depende da fonte para o tamanho e a linha de base.
+  backChevron: {
+    width: 12,
+    height: 12,
+    marginLeft: 5,
+    borderLeftWidth: 2.5,
+    borderBottomWidth: 2.5,
+    transform: [{ rotate: '45deg' }],
+  },
   empty: { alignItems: 'center', justifyContent: 'center', gap: 12, paddingVertical: 48, paddingHorizontal: 24 },
   accHead: {
     flexDirection: 'row',

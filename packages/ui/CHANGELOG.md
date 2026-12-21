@@ -35,6 +35,18 @@ Enquanto a versão for `0.x`, **um minor pode quebrar a API** — veja
 
 ### Corrigido
 
+- **No React Native, os peers da `BottomSheet` voltam a ser opcionais de fato.**
+  São carregados quando `BottomSheet`, `BottomSheetProvider` ou
+  `RawBottomSheet` renderizam; sem eles, o erro diz o que instalar.
+- `fill` no native também encolhe: dois `Button fullWidth` lado a lado não
+  estouram mais a linha.
+- `getContrastText` escolhe pelo contraste do WCAG, e não pela luminosidade
+  HSL. Cores claras e saturadas (`#00FF88`, `#FF9800`) passam a ter texto
+  escuro; algumas cores de app podem mudar de texto.
+- `action` do `EmptyState` fica centralizada no native.
+- Seta de voltar do `PageHeader` no native é desenhada e alinhada ao título.
+- O fundo atrás de `Dialog` e `BottomSheet` escurece mais no modo escuro, nas
+  duas plataformas. A cor é o novo `surfaces.overlay`.
 - **No React Native, `createTheme({ shape, shadows })` passa a ter efeito.**
   Raios, espessuras e a escala de sombras saem do provider, não mais do
   módulo. A limitação registrada na 0.1.0 deixa de existir.

@@ -102,9 +102,30 @@ export function createShades(baseHex: string): ShadeScale {
   return Object.fromEntries(entries) as ShadeScale;
 }
 
+/** Luminância relativa do WCAG 2. Aceita #RGB e #RRGGBB. */
+function luminance(hex: string): number {
+  const full = hex.length === 4 ? hex.replace(/[^#]/g, '$&$&') : hex;
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(full.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(a: string, b: string): number {
+  const la = luminance(a);
+  const lb = luminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Escolhe, entre `light` e `dark`, o texto de maior contraste sobre `hex`.
+ *
+ * A luminosidade do HSL não serve de critério: `#00FF88` tem L = 0.5 e é
+ * perceptualmente muito claro.
+ */
 export function getContrastText(hex: string, light = '#FFFFFF', dark = '#0B0B0C'): string {
-  const [, , l] = hexToHsl(hex);
-  return l > 0.6 ? dark : light;
+  return contrastRatio(hex, dark) > contrastRatio(hex, light) ? dark : light;
 }
 
 export interface BaseIntents {

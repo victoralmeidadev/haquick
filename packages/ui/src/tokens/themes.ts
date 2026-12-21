@@ -22,6 +22,11 @@ export type SurfaceColors = {
    * comunica que a superfície está acima das outras.
    */
   shadowColor: string;
+  /**
+   * Véu atrás de Dialog e BottomSheet. Mais opaco no escuro: preto a 45%
+   * sobre um fundo quase preto não separa o modal do conteúdo.
+   */
+  overlay: string;
 };
 
 export const defaultSurfaces: { light: SurfaceColors; dark: SurfaceColors } = {
@@ -33,6 +38,7 @@ export const defaultSurfaces: { light: SurfaceColors; dark: SurfaceColors } = {
     colorHover: '#0F172A',
     borderColor: '#E2E6EE',
     shadowColor: '#0F172A',
+    overlay: 'rgba(0, 0, 0, 0.45)',
   },
   dark: {
     background: '#0F1117',
@@ -42,6 +48,7 @@ export const defaultSurfaces: { light: SurfaceColors; dark: SurfaceColors } = {
     colorHover: '#FFFFFF',
     borderColor: '#262A35',
     shadowColor: '#C7D2FE',
+    overlay: 'rgba(0, 0, 0, 0.7)',
   },
 };
 

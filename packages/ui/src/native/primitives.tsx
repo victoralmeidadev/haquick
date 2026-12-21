@@ -23,6 +23,7 @@ import { useOverrides } from './overrides';
 import type { NativeStyleProps, NativeTextStyleProps } from './props';
 import { TYPOGRAPHY } from '../core/typography';
 import type { ShadowStyle } from '../tokens/shadows';
+import { FILL_NATIVE } from '../core/layout';
 import { space } from '../tokens/spacing';
 import type {
   AvatarProps,
@@ -99,7 +100,7 @@ export function Card({
           gap: space(gap),
           width,
           maxWidth,
-          flexGrow: fill ? 1 : undefined,
+          ...(fill ? FILL_NATIVE : null),
         },
         shadow,
         parts.root,

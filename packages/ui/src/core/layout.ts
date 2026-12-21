@@ -29,7 +29,8 @@ export type StackProps = {
   justify?: Justify;
   wrap?: boolean;
   /**
-   * Cresce para ocupar o espaço livre. Usa `flex-grow` e NÃO `flex: 1` — este
+   * Cresce para ocupar o espaço livre e, no native, encolhe quando falta (na
+   * web encolher já é o padrão). NÃO é `flex: 1` — este
    * último zera o flex-basis e deixa o container ficar menor que o conteúdo,
    * o que já causou dois bugs na versão anterior (ver README do cross-ui-v0).
    */
@@ -51,6 +52,13 @@ export type ScreenProps = {
   /** Só afeta o native; na web quem rola é o documento. */
   scroll?: boolean;
 };
+
+/**
+ * Estilo native de `fill`. O Yoga não encolhe por padrão, então sem
+ * `flexShrink` dois filhos com `width: 100%` estouram a linha. `flexBasis` fica
+ * em auto de propósito: com 0, numa coluna de altura automática, a altura zera.
+ */
+export const FILL_NATIVE = { flexGrow: 1, flexShrink: 1, minWidth: 0 } as const;
 
 /** Padding padrão da tela, em px — o mesmo nos dois lados. */
 export const SCREEN_PADDING = 16;

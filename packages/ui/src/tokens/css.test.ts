@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createTheme, defaultThemeConfig } from './config';
+import { getContrastText } from './palette';
 import { DEFAULT_THEME, generateThemeCSS, selectorFor } from './css';
 
 // A augmentation mora no app que cria a intenção — aqui o app é o teste.
@@ -217,5 +218,28 @@ describe('overrides por componente', () => {
     expect(source.indexOf('--i: var(--haquick-primary)')).toBeLessThan(
       source.indexOf('.haquick-btn.haquick-btn {')
     );
+  });
+});
+
+describe('contraste automático', () => {
+  it.each(['#00FF88', '#FFFF00', '#00FFFF', '#FF9800'])('usa texto escuro sobre %s', (color) => {
+    expect(getContrastText(color)).toBe('#0B0B0C');
+  });
+
+  it.each(['#3B5BDB', '#15803D', '#DC2626', '#000000'])('usa texto claro sobre %s', (color) => {
+    expect(getContrastText(color)).toBe('#FFFFFF');
+  });
+
+  it('aceita o par em hex curto', () => {
+    expect(getContrastText('#00FF88', '#fff', '#000')).toBe('#000');
+  });
+});
+
+describe('overlay', () => {
+  it('é mais opaco no escuro e sobrescrevível por scheme', () => {
+    expect(bloco(css(), ':root')).toContain('--haquick-overlay: rgba(0, 0, 0, 0.45)');
+    expect(bloco(css(), '[data-scheme="dark"]')).toContain('--haquick-overlay: rgba(0, 0, 0, 0.7)');
+    const theme = createTheme({ schemes: { dark: { surfaces: { overlay: '#000000CC' } } } });
+    expect(theme.themes.dark.overlay).toBe('#000000CC');
   });
 });
