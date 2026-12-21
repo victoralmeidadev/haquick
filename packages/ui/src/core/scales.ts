@@ -34,11 +34,18 @@ export function slot(intent: string, suffix: string | null): string | null {
   return suffix === null ? null : `${intent}${suffix}`;
 }
 
-export const AVATAR_SIZES: Record<Size, { box: number; font: number }> = {
+export const AVATAR_SIZES: Record<'xs' | Size | 'xl', { box: number; font: number }> = {
+  xs: { box: 20, font: 9 },
   sm: { box: 28, font: 11 },
   md: { box: 40, font: 15 },
   lg: { box: 56, font: 20 },
+  xl: { box: 72, font: 26 },
 };
+
+export const BADGE_SIZES = {
+  sm: { padY: 0, padX: 6, font: 11, line: 14 },
+  md: { padY: 2, padX: 8, font: 12, line: 16 },
+} as const;
 
 export const ICON_BUTTON_SIZES: Record<Size, { box: number; font: number }> = {
   sm: { box: 28, font: 14 },

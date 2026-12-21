@@ -143,7 +143,7 @@ export const cssApi = {
   },
   Badge: {
     parts: { root: 'haquick-badge' },
-    states: { [INTENT]: INTENT_DESC },
+    states: { [INTENT]: INTENT_DESC, '[data-size]': 'sm ou md.' },
   },
   Chip: {
     parts: { root: 'haquick-chip', remove: 'haquick-chip-x' },
@@ -157,7 +157,7 @@ export const cssApi = {
   },
   Avatar: {
     parts: { root: 'haquick-avatar' },
-    states: { [INTENT]: 'Cor de fundo quando não há imagem.' },
+    states: { [INTENT]: 'Cor de fundo quando não há imagem.', '[data-size]': 'xs, sm, md, lg ou xl.' },
   },
   Divider: {
     parts: { root: 'haquick-divider' },
@@ -187,6 +187,8 @@ export const cssApi = {
     native: ['header', 'title', 'content', 'footer', 'media'],
     states: {
       '[data-raised]': 'Elevação de 1 a 5. Ausente em 0.',
+      '[data-pressable="true"]': 'Com onPress.',
+      '[data-disabled="true"]': 'Desabilitado.',
       '.haquick-card-foot[data-divided="true"]': 'CardFooter com divisória.',
     },
   },

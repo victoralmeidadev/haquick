@@ -61,14 +61,34 @@ export function Card({
   width,
   maxWidth,
   fill,
+  onPress,
+  disabled,
   className,
   style,
 }: CardProps & WebStyleProps) {
   applyTheme();
+  const interactive = onPress && !disabled;
   return (
     <div
       className={cx('haquick-card', className)}
       data-raised={raised || undefined}
+      data-pressable={onPress ? 'true' : undefined}
+      data-disabled={disabled ? 'true' : undefined}
+      role={onPress ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      aria-disabled={onPress && disabled ? true : undefined}
+      onClick={interactive ? onPress : undefined}
+      onKeyDown={
+        interactive
+          ? (e: KeyboardEvent<HTMLDivElement>) => {
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onPress();
+              }
+            }
+          : undefined
+      }
       style={{
         gap: space(gap),
         padding: padding !== undefined ? space(padding) : undefined,
@@ -155,10 +175,10 @@ export function CardMedia({
   );
 }
 
-export function Badge({ children, intent = 'primary', className, style }: BadgeProps & WebStyleProps) {
+export function Badge({ children, intent = 'primary', size = 'md', className, style }: BadgeProps & WebStyleProps) {
   applyTheme();
   return (
-    <span className={cx('haquick-badge', className)} data-intent={intent} style={style}>
+    <span className={cx('haquick-badge', className)} data-intent={intent} data-size={size} style={style}>
       {children}
     </span>
   );
@@ -238,6 +258,7 @@ export function Avatar({
     <span
       className={cx('haquick-avatar', className)}
       data-intent={intent}
+      data-size={size}
       style={{ width: s.box, height: s.box, fontSize: s.font, ...style }}
     >
       {src ? <img src={src} alt={label ?? ''} /> : initials}

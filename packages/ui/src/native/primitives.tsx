@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import {
   AVATAR_SIZES,
+  BADGE_SIZES,
   CHIP_SIZES,
   ICON_BUTTON_SIZES,
   LABEL_FONT,
@@ -73,6 +74,8 @@ export function Card({
   width,
   maxWidth,
   fill,
+  onPress,
+  disabled,
   style,
 }: CardProps & NativeStyleProps) {
   const theme = useTheme();
@@ -88,11 +91,9 @@ export function Card({
       }
     : null;
 
-  return (
-    <View
-      style={[
+  const surface = (pressed: boolean) => [
         {
-          backgroundColor: theme.background,
+          backgroundColor: pressed ? theme.backgroundPress : theme.background,
           borderColor: theme.borderColor,
           borderWidth: shape.borderWidth,
           borderRadius: radii.radiusLg,
@@ -101,14 +102,25 @@ export function Card({
           width,
           maxWidth,
           ...(fill ? FILL_NATIVE : null),
+          opacity: disabled ? 0.5 : 1,
         },
         shadow,
         parts.root,
         style,
-      ]}
+      ];
+
+  if (!onPress) return <View style={surface(false)}>{children}</View>;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => surface(pressed)}
     >
       {children}
-    </View>
+    </Pressable>
   );
 }
 
@@ -187,21 +199,22 @@ export function CardMedia({
   );
 }
 
-export function Badge({ children, intent = 'primary', style }: BadgeProps & NativeStyleProps) {
+export function Badge({ children, intent = 'primary', size = 'md', style }: BadgeProps & NativeStyleProps) {
   const theme = useTheme();
   const { radii } = useThemeConfig();
   const parts = useOverrides('Badge');
+  const s = BADGE_SIZES[size];
   return (
     <View style={styles.badgeRow}>
       <View
         style={[
-          styles.badge,
+          { paddingHorizontal: s.padX, paddingVertical: s.padY },
           { backgroundColor: themeColor(theme, intent), borderRadius: radii.radiusFull },
           parts.root,
           style,
         ]}
       >
-        <Text style={[styles.badgeText, { color: themeColor(theme, `${intent}ContrastText`) }]}>{children}</Text>
+        <Text style={[styles.badgeText, { fontSize: s.font, lineHeight: s.line, color: themeColor(theme, `${intent}ContrastText`) }]}>{children}</Text>
       </View>
     </View>
   );
@@ -479,6 +492,5 @@ const styles = StyleSheet.create({
   cardContent: { flexDirection: 'column', gap: 8 },
   cardFoot: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12 },
   badgeRow: { flexDirection: 'row' },
-  badge: { paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  badgeText: { fontWeight: '600' },
 });

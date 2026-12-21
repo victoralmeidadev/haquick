@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as web from './index';
 
 // Fumaça: monta cada componente exportado uma vez.
@@ -241,5 +241,25 @@ describe('cobertura', () => {
       .sort();
     const semCaso = exportados.filter((name) => !(name in CASES));
     expect(semCaso, `sem caso de fumaça: ${semCaso.join(', ')}`).toEqual([]);
+  });
+});
+
+describe('Card clicável', () => {
+  it('vira botão acessível e responde a clique e teclado', () => {
+    const onPress = vi.fn();
+    render(<web.Card onPress={onPress}>abrir</web.Card>);
+    const card = screen.getByRole('button', { name: 'abrir' });
+    fireEvent.click(card);
+    fireEvent.keyDown(card, { key: 'Enter' });
+    expect(onPress).toHaveBeenCalledTimes(2);
+  });
+
+  it('desabilitado não dispara nem entra no tab', () => {
+    const onPress = vi.fn();
+    render(<web.Card onPress={onPress} disabled>abrir</web.Card>);
+    const card = screen.getByRole('button', { name: 'abrir' });
+    fireEvent.click(card);
+    expect(onPress).not.toHaveBeenCalled();
+    expect(card.getAttribute('tabindex')).toBeNull();
   });
 });
